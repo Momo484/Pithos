@@ -302,7 +302,7 @@ void HerodotusEngine::PrintBoardState() {
       Bitboard bb = pieces_[side][piece];
       while (bb != 0) {
         // Find the position of the next set bit.
-        int offset = std::__countr_zero(bb);
+        int offset = std::countr_zero(bb);
 
         bb ^= (1ULL << offset);
 

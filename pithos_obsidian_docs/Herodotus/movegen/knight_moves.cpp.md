@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: movegen
-source: src/engines/herodotus/movegen/KnightMoves.cpp
+source: src/engines/herodotus/move_gen/knight_moves.cpp
 status: documented
 ---
 
-# KnightMoves.cpp
+# knight_moves.cpp
 
 ## Overview
 

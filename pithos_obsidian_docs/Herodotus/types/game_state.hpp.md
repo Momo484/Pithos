@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/GameState.hpp
+source: src/engines/herodotus/types/game_state.hpp
 status: documented
 ---
 
-# GameState.hpp
+# game_state.hpp
 
 ## Overview
 

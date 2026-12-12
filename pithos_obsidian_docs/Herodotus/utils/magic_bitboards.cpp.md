@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: utils
-source: src/engines/herodotus/utils/MagicBitboards.cpp
+source: src/engines/herodotus/utils/magic_bitboards.cpp
 status: documented
 ---
 
-# MagicBitboards.cpp
+# magic_bitboards.cpp
 
 ## Overview
 

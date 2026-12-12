@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/Move.hpp
+source: src/engines/herodotus/types/move.hpp
 status: documented
 ---
 
-# Move.hpp
+# move.hpp
 
 ## Overview
 

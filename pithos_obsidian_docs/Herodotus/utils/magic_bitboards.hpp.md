@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: utils
-source: src/engines/herodotus/utils/MagicBitboards.hpp
+source: src/engines/herodotus/utils/magic_bitboards.hpp
 status: documented
 ---
 
-# MagicBitboards.hpp
+# magic_bitboards.hpp
 
 ## Overview
 
@@ -81,8 +81,8 @@ https://rhysre.net/fast-chess-move-generation-with-magic-bitboards.html
 
 The general idea is to map a masked blockers bitboard to an attack set.
 
-![Diagram 1](../../pithos_obsidian_docs/Herodotus/Pasted%20image%2020261018204230.png)
-![Diagram 2](../../pithos_obsidian_docs/Herodotus/Pasted%20image%2020261018204236.png)
+![Diagram 1](../../pithos_obsidian_docs/H_erodotus/P_asted%20image%2020261018204230.png)
+![Diagram 2](../../pithos_obsidian_docs/H_erodotus/P_asted%20image%2020261018204236.png)
 
 What the magic number does is move the masked blocker numbers to the top 10 bits, and so when we right shift by 54 we get only the top 10 bits, which can then be used as a unique index into our table.
 

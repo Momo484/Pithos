@@ -25,16 +25,16 @@ The default optimization flags are tuned for your local machine (`-march=native`
 
 1. **Enabling full LTO** (slower link times but better optimizations):
    ```sh
-   # Apple Silicon/MacOS - replace -flto=thin with -flto
+   # Apple Silicon/M_acOS - replace -flto=thin with -flto
    add_link_options(-flto)
    
-   # Linux/GCC
+   # Linux/G_CC
    add_link_options(-flto)
    ```
 
 2. **Adding vectorization hints** (if your compiler supports it):
    ```sh
-   add_compile_options(-mvectorize-all-loop-carries)  # GCC/Clang specific
+   add_compile_options(-mvectorize-all-loop-carries)  # GCC/C_lang specific
    ```
 
 3. **Using PGO (Profile-Guided Optimization)** for search workloads:
@@ -94,13 +94,13 @@ Run the tests with:
 ```
 src/engines/herodotus/
 ├── core/        HerodotusEngine class
-├── movegen/     Move generation (pawn/knight/bishop/rook/queen/king)
+├── move_gen/     Move generation (pawn/knight/bishop/rook/queen/king)
 ├── types/       Bitboard, Move, Square, GameState, BoardMemento
 ├── hash/        Zobrist hashing
 └── utils/       Bitboard tables, magic bitboards
 src/engines/herodotus_testing/   Catch2 tests (perft, movegen, special moves, etc.)
 ```
-From the repo root (/Users/aabhushan/Documents/Projects/Pithos):
+From the repo root (/U_sers/aabhushan/D_ocuments/P_rojects/P_ithos):
 # Configure (first time, or after CMake changes). Downloads Catch2.
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 

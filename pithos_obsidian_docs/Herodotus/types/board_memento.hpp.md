@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/BoardMemento.hpp
+source: src/engines/herodotus/types/board_memento.hpp
 status: documented
 ---
 
-# BoardMemento.hpp
+# board_memento.hpp
 
 ## Overview
 

@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: utils
-source: src/engines/herodotus/utils/BitboardTables.cpp
+source: src/engines/herodotus/utils/bitboard_tables.cpp
 status: documented
 ---
 
-# BitboardTables.cpp
+# bitboard_tables.cpp
 
 ## Overview
 

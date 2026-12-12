@@ -1,7 +1,7 @@
 ---
 module: Herodotus
 section: hash
-source: src/engines/herodotus/hash/ZobristHash.cpp
+source: src/engines/herodotus/hash/zobrist_hash.cpp
 status: stub
 ---
 # ZobristHash cpp

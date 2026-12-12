@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: movegen
-source: src/engines/herodotus/movegen/BishopMoves.hpp
+source: src/engines/herodotus/move_gen/bishop_moves.hpp
 status: documented
 ---
 
-# BishopMoves.hpp
+# bishop_moves.hpp
 
 ## Overview
 

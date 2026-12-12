@@ -1,7 +1,7 @@
 ---
 module: Herodotus
 section: core
-source: src/engines/herodotus/core/HerodotusEngine.hpp
+source: src/engines/herodotus/core/herodotus_engine.hpp
 status: stub
 ---
 # HerodotusEngine hpp

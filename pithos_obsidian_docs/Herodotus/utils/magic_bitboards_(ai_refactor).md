@@ -1,14 +1,14 @@
 ---
 module: Herodotus
 section: utils
-source: src/engines/herodotus/utils/MagicBitboards.cpp
+source: src/engines/herodotus/utils/magic_bitboards.cpp
 status: ai-refactor
 ---
 
 # MagicBitboards (AI refactor)
 
 ## Overview
-This note records an AI-assisted refactor of `MagicBitboards.cpp`. It is kept separate from the normal source note so I can review exactly what changed, why, and confirm I understand and agree with it. Nothing here is new science: it is a cleanup of code I had already written (the two magic searches), plus tooling to generate the magic numbers.
+This note records an AI-assisted refactor of `magic_bitboards.cpp`. It is kept separate from the normal source note so I can review exactly what changed, why, and confirm I understand and agree with it. Nothing here is new science: it is a cleanup of code I had already written (the two magic searches), plus tooling to generate the magic numbers.
 
 ## What changed
 - **Merged the duplicated searches.** `findRookMagic` and `findBishopMagic` were near-identical. Both now delegate to a single file-local `findMagic(square, mask, generateAttacks, gen)` in an anonymous namespace. The rook/bishop wrappers just pick the relevant mask and the naive generator.
@@ -16,7 +16,7 @@ This note records an AI-assisted refactor of `MagicBitboards.cpp`. It is kept se
 - **Kept the epoch/stamp collision table** (see design notes below) but tidied it: `uint32_t` stamps, one `table` + one `epoch` allocated per square.
 - **Small hygiene:** explicit `#include <vector>`, `std::size_t` loop counters (no more sign-compare warnings), trimmed comments/typos.
 - **New tooling:** `utils/generate_magics.cpp` — a standalone executable that searches for every magic, cross-checks each one against the naive slider, and prints paste-ready arrays.
-- **CMake:** added the `generate_magics` target. It compiles `MagicBitboards.cpp` directly (does **not** link `HerodotusCore`), so it builds while `movegen/*`, `test_magic.cpp` and `HerodotusEngine.cpp` are still mid-refactor.
+- **CMake:** added the `generate_magics` target. It compiles `magic_bitboards.cpp` directly (does **not** link `HerodotusCore`), so it builds while `move_gen/*`, `test_magic.cpp` and `herodotus_engine.cpp` are still mid-refactor.
 
 Deliberately **not** changed: `std::__popcount` is left as-is; the codebase-wide popcount / `__builtin_popcountll` cleanup is a separate pass.
 
@@ -40,7 +40,7 @@ Collisions are only a failure when the two subsets have *different* attack sets;
 - The printed shifts match the canonical relevant-bit counts: rook `52/53/54` (= 12/11/10 bits), bishop `58/59/57/55` (= 6/5/7/9 bits).
 
 ## Generated output
-Paste `ROOK_MAGICS` / `BISHOP_MAGICS` into `MagicBitboards.hpp`; `ROOK_SHIFTS` / `BISHOP_SHIFTS` are the cross-check (already derivable as `64 - popcount(relevant)`).
+Paste `ROOK_MAGICS` / `BISHOP_MAGICS` into `magic_bitboards.hpp`; `ROOK_SHIFTS` / `BISHOP_SHIFTS` are the cross-check (already derivable as `64 - popcount(relevant)`).
 
 ```cpp
 constexpr std::array<Bitboard, Square::NUM_SQUARES> ROOK_MAGICS = {

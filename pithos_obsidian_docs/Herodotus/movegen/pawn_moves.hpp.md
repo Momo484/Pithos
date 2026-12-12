@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: movegen
-source: src/engines/herodotus/movegen/PawnMoves.hpp
+source: src/engines/herodotus/move_gen/pawn_moves.hpp
 status: documented
 ---
 
-# PawnMoves.hpp
+# pawn_moves.hpp
 
 ## Overview
 

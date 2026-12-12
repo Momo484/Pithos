@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: movegen
-source: src/engines/herodotus/movegen/QueenMoves.hpp
+source: src/engines/herodotus/move_gen/queen_moves.hpp
 status: documented
 ---
 
-# QueenMoves.hpp
+# queen_moves.hpp
 
 ## Overview
 

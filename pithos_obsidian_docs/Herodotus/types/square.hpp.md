@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/Square.hpp
+source: src/engines/herodotus/types/square.hpp
 status: documented
 ---
 
-# Square.hpp
+# square.hpp
 
 ## Overview
 

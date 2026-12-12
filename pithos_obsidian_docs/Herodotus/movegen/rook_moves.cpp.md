@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: movegen
-source: src/engines/herodotus/movegen/RookMoves.cpp
+source: src/engines/herodotus/move_gen/rook_moves.cpp
 status: documented
 ---
 
-# RookMoves.cpp
+# rook_moves.cpp
 
 ## Overview
 

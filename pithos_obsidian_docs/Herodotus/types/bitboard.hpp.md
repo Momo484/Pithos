@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/Bitboard.hpp
+source: src/engines/herodotus/types/bitboard.hpp
 status: documented
 ---
 
-# Bitboard.hpp
+# bitboard.hpp
 
 ## Overview
 

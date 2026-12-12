@@ -1,7 +1,7 @@
 ---
 module: Herodotus
 section: board_evaluation
-source: src/engines/herodotus/board_evaluation/BoardEvaluation.hpp
+source: src/engines/herodotus/board_evaluation/board_evaluation.hpp
 status: stub
 ---
 # BoardEvaluation hpp

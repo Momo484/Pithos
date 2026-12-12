@@ -1,11 +1,11 @@
 ---
 module: Herodotus
 section: types
-source: src/engines/herodotus/types/Types.hpp
+source: src/engines/herodotus/types/types.hpp
 status: documented
 ---
 
-# Types.hpp
+# types.hpp
 
 ## Overview
 
