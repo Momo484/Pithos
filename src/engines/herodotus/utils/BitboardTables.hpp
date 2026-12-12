@@ -1,9 +1,10 @@
 #pragma once
 
-#include "types/Bitboard.hpp"
-#include "types/Square.hpp"
 #include <array>
 #include <cstdlib>
+
+#include "types/Bitboard.hpp"
+#include "types/Square.hpp"
 
 // Compile-time lookup tables used by move generation: squares between two
 // aligned squares, and the attack sets for knights and kings. Everything here
@@ -28,20 +29,23 @@ generateBetween() {
       Bitboard b = 0;
       if (dr == 0 && df != 0) {
         int step = df > 0 ? 1 : -1;
-        for (int f = f1 + step; f != f2; f += step)
+        for (int f = f1 + step; f != f2; f += step) {
           b |= 1ULL << (r1 * 8 + f);
+        }
       } else if (df == 0 && dr != 0) {
         int step = dr > 0 ? 1 : -1;
-        for (int r = r1 + step; r != r2; r += step)
+        for (int r = r1 + step; r != r2; r += step) {
           b |= 1ULL << (r * 8 + f1);
+        }
       } else {
         int adr = dr >= 0 ? dr : -dr;
         int adf = df >= 0 ? df : -df;
         if (adr == adf && adr != 0) {
           int rs = dr > 0 ? 1 : -1;
           int fs = df > 0 ? 1 : -1;
-          for (int r = r1 + rs, f = f1 + fs; r != r2; r += rs, f += fs)
+          for (int r = r1 + rs, f = f1 + fs; r != r2; r += rs, f += fs) {
             b |= 1ULL << (r * 8 + f);
+          }
         }
       }
       table[sq1][sq2] = b;
@@ -119,4 +123,4 @@ constexpr std::array<Bitboard, Square::NUM_SQUARES> generateKingAttacks() {
 // The generated table in use throughout move generation.
 inline constexpr auto kingAttacks = generateKingAttacks();
 
-} // namespace BitboardTables
+}  // namespace BitboardTables

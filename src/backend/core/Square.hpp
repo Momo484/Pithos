@@ -6,15 +6,15 @@ struct Square {
   int x;
   int y;
 
-  bool operator==(const Square &other) const {
+  bool operator==(const Square& other) const {
     return (this->x == other.x && this->y == other.y);
   }
 
-  bool operator!=(const Square &other) const { return !(*this == other); }
+  bool operator!=(const Square& other) const { return !(*this == other); }
 };
 
 struct SquareHash {
-  std::size_t operator()(const Square &s) const {
+  std::size_t operator()(const Square& s) const {
     std::size_t h1 = std::hash<int>{}(s.x);
     std::size_t h2 = std::hash<int>{}(s.y);
 

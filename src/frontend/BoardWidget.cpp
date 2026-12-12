@@ -1,29 +1,32 @@
 #include "BoardWidget.hpp"
-#include "Square.hpp"
-#include <QDebug>      // gives us qDebug() for printing, like cout
-#include <QMouseEvent> // gives us access to mouse click positions
-#include <QPainter>    // We use this to draw things
+
+#include <QDebug>       // gives us qDebug() for printing, like cout
+#include <QMouseEvent>  // gives us access to mouse click positions
+#include <QPainter>     // We use this to draw things
 #include <string>
 #include <unordered_set>
 
+#include "Square.hpp"
+
 // --- Constructor
 
-BoardWidget::BoardWidget(Game &game, QWidget *parent)
+BoardWidget::BoardWidget(Game& game, QWidget* parent)
     : game(game), QWidget(parent) {
   // Enables mouse tracking so we get mouseMoveEvents without a button holds
   setMouseTracking(true);
   setFocusPolicy(Qt::StrongFocus);
   for (char c : {'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'}) {
     std::string filename = ":/pieces/";
-    filename += (char)std::tolower(c); // piece letter — p, n, b, r, q, k
+    filename += (char)std::tolower(c);  // piece letter — p, n, b, r, q, k
     filename +=
-        std::isupper(c) ? 'w' : 'b'; // colour — w for white, b for black
+        std::isupper(c) ? 'w' : 'b';  // colour — w for white, b for black
     filename += ".svg";
     piecePixmaps[c] = QPixmap(QString::fromStdString(filename));
   }
-  for (auto &[ch, px] : piecePixmaps) {
-    if (px.isNull())
+  for (auto& [ch, px] : piecePixmaps) {
+    if (px.isNull()) {
       qDebug() << "Failed to load piece:" << ch;
+    }
   }
   game.reset();
 }
@@ -57,7 +60,7 @@ bool BoardWidget::isValidSquare(Square sq) const {
 // Called every time the board needs to be redrawn
 // call update() to request a redraw, never call ourselves.
 
-void BoardWidget::paintEvent(QPaintEvent *) {
+void BoardWidget::paintEvent(QPaintEvent*) {
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setRenderHint(QPainter::SmoothPixmapTransform);
@@ -86,8 +89,9 @@ void BoardWidget::paintEvent(QPaintEvent *) {
     for (int f = 0; f < 8; f++) {
       Square sq = {f, r};
       // skip the dragged piece's origin square
-      if (isDragging && sq == selectedSquare)
+      if (isDragging && sq == selectedSquare) {
         continue;
+      }
       char tile = game.getSquare(f, 7 - r);
       if (tile != ' ' && piecePixmaps.count(tile)) {
         painter.drawPixmap(f * sz, r * sz, sz, sz, piecePixmaps.at(tile));
@@ -101,8 +105,9 @@ void BoardWidget::paintEvent(QPaintEvent *) {
     for (int f = 0; f < 8; f++) {
       // hints are in backend coordinates, so flip r for lookup
       Square backendSq = {f, 7 - r};
-      if (!moveHints.count(backendSq))
+      if (!moveHints.count(backendSq)) {
         continue;
+      }
 
       char tile = game.getSquare(f, 7 - r);
       if (tile == ' ') {
@@ -116,7 +121,8 @@ void BoardWidget::paintEvent(QPaintEvent *) {
         painter.setBrush(Qt::NoBrush);
         painter.setPen(QPen(QColor(0, 0, 0, 80), 4));
         int margin = 4;
-        painter.drawRect(f*sz + margin, r *sz + margin, sz - margin * 2, sz - margin * 2);
+        painter.drawRect(f * sz + margin, r * sz + margin, sz - margin * 2,
+                         sz - margin * 2);
         painter.setPen(Qt::NoPen);
       }
     }
@@ -135,12 +141,14 @@ void BoardWidget::paintEvent(QPaintEvent *) {
 // --- mousePressEvent
 // Called when the user presses the mouse button down
 
-void BoardWidget::mousePressEvent(QMouseEvent *event) {
-  if (event->button() != Qt::LeftButton)
+void BoardWidget::mousePressEvent(QMouseEvent* event) {
+  if (event->button() != Qt::LeftButton) {
     return;
+  }
   Square clicked = pixelToSquare(event->pos());
-  if (!isValidSquare(clicked))
+  if (!isValidSquare(clicked)) {
     return;
+  }
 
   if (selectedSquare.x == -1) {
     // nothing selected yet, so we select this square
@@ -165,11 +173,13 @@ void BoardWidget::mousePressEvent(QMouseEvent *event) {
 // Called whenever them mouse moves (with button held, since we are not using
 // full tracking for drags yet)
 
-void BoardWidget::mouseMoveEvent(QMouseEvent *event) {
-  if (!(event->buttons() & Qt::LeftButton))
+void BoardWidget::mouseMoveEvent(QMouseEvent* event) {
+  if (!(event->buttons() & Qt::LeftButton)) {
     return;
-  if (selectedSquare.x == -1)
+  }
+  if (selectedSquare.x == -1) {
     return;
+  }
 
   if (!isDragging && (event->pos() - dragPos).manhattanLength() > 6) {
     isDragging = true;
@@ -184,11 +194,13 @@ void BoardWidget::mouseMoveEvent(QMouseEvent *event) {
 // --- mouseReleaseEvent
 // Called when the user lets go of the mouse button
 
-void BoardWidget::mouseReleaseEvent(QMouseEvent *event) {
-  if (event->button() != Qt::LeftButton)
+void BoardWidget::mouseReleaseEvent(QMouseEvent* event) {
+  if (event->button() != Qt::LeftButton) {
     return;
-  if (selectedSquare.x == -1)
+  }
+  if (selectedSquare.x == -1) {
     return;
+  }
   Square released = pixelToSquare(event->pos());
   if (isDragging) {
     // drag complete - destination is where they let go.
@@ -208,7 +220,7 @@ void BoardWidget::mouseReleaseEvent(QMouseEvent *event) {
 
 // --- Key press event
 
-void BoardWidget::keyPressEvent(QKeyEvent *event) {
+void BoardWidget::keyPressEvent(QKeyEvent* event) {
   if (event->key() == Qt::Key_R) {
     game.reset();
     refresh();

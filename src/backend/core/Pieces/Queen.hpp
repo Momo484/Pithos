@@ -10,5 +10,5 @@ public:
 
   ~Queen() override;
 
-  std::vector<Move> getLegalMoves(const Board &board, Square position) override;
+  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
 };

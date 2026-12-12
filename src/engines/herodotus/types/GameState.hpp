@@ -1,9 +1,10 @@
 #pragma once
 
-#include "Square.hpp"
-#include "Types.hpp"
 #include <cstdint>
 #include <optional>
+
+#include "Square.hpp"
+#include "Types.hpp"
 
 // Position state that can't be derived from piece locations alone.
 struct GameState {

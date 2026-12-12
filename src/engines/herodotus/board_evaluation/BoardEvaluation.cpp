@@ -4,11 +4,12 @@
 // (CC BY-SA 3.0, chessprogramming.org contributors)
 
 #include "BoardEvaluation.hpp"
+
 #include "board_evaluation/PieceSquareTables.hpp"
 #include "core/HerodotusEngine.hpp"
 
 namespace BoardEvaluation {
-double evaluateCurrentPosition(const HerodotusEngine &engine) {
+double evaluateCurrentPosition(const HerodotusEngine& engine) {
   double evaluation = 0.0;
 
   // To start simple we are going to count piece values.
@@ -53,7 +54,7 @@ double evaluateCurrentPosition(const HerodotusEngine &engine) {
                                                         : -evaluation;
 }
 
-int countDoubledPawns(const HerodotusEngine &engine, Color color) {
+int countDoubledPawns(const HerodotusEngine& engine, Color color) {
   Bitboard pawns = engine.pieces[color][Piece::PAWN];
   // For each FILE we count the number of pawns, if greater than 1, then
   // consider it doubled, this counts tripled, but we shall not count it as
@@ -66,7 +67,7 @@ int countDoubledPawns(const HerodotusEngine &engine, Color color) {
   return doubledPawns;
 }
 
-int countIsolatedPawns(const HerodotusEngine &engine, Color color) {
+int countIsolatedPawns(const HerodotusEngine& engine, Color color) {
   Bitboard pawns = engine.pieces[color][Piece::PAWN];
   int isolatedPawns = 0;
   for (int i = 0; i < files.size(); i++) {
@@ -90,14 +91,14 @@ int countIsolatedPawns(const HerodotusEngine &engine, Color color) {
   return isolatedPawns;
 }
 
-int countBlockedPawns(const HerodotusEngine &engine, Color color) {
+int countBlockedPawns(const HerodotusEngine& engine, Color color) {
   Bitboard pawnsAdvanced = (color == Color::WHITE)
                                ? engine.pieces[color][Piece::PAWN] << 8
                                : engine.pieces[color][Piece::PAWN] >> 8;
   return std::__popcount(pawnsAdvanced & engine.getAllPieces());
 }
 
-int pieceSquareEval(const HerodotusEngine &engine, Color color) {
+int pieceSquareEval(const HerodotusEngine& engine, Color color) {
   int score =
       pieceSquareMGScore(engine.pieces[color][Piece::PAWN], Piece::PAWN,
                          color) +
@@ -122,4 +123,4 @@ int pieceSquareMGScore(Bitboard pieceBoard, Piece piece, Color color) {
   }
   return score;
 }
-} // namespace BoardEvaluation
+}  // namespace BoardEvaluation

@@ -1,8 +1,9 @@
 #pragma once
 
+#include <array>
+
 #include "Bitboard.hpp"
 #include "Square.hpp"
-#include <array>
 
 // Core enums and container aliases used across the engine.
 
@@ -16,11 +17,7 @@ enum Piece {
   NUM_PIECES = 6
 };
 
-enum Color {
-  WHITE = 0,
-  BLACK = 1,
-  NUM_COLORS = 2
-};
+enum Color { WHITE = 0, BLACK = 1, NUM_COLORS = 2 };
 
 // One bitboard per piece type.
 using PieceBitboards = std::array<Bitboard, Piece::NUM_PIECES>;

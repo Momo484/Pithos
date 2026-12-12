@@ -1,7 +1,8 @@
 // Game.hpp
 #pragma once
-#include "Board.hpp"
 #include <unordered_set>
+
+#include "Board.hpp"
 
 enum class GameResult { Ongoing, WhiteWins, BlackWins, Draw };
 
@@ -19,13 +20,13 @@ public:
    * @return false If the move was illegal, improperly formatted, or the game is
    * already over.
    */
-  bool submitMove(const std::string &uci);
+  bool submitMove(const std::string& uci);
   void undoMove();
 
   GameResult getResult() const { return result; }
   bool isWhiteTurn() const { return whiteTurn; }
   std::string getBoardFen() { return board.generateFEN(); }
-  std::vector<std::string> &getMoveHistory() const;
+  std::vector<std::string>& getMoveHistory() const;
   std::unordered_set<Square, SquareHash> getLegalDestinations(Square from);
   char getSquare(int file, int rank) const;
   void reset();

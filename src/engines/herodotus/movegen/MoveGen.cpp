@@ -1,4 +1,7 @@
 #include "movegen/MoveGen.hpp"
+
+#include <cstdint>
+
 #include "core/HerodotusEngine.hpp"
 #include "movegen/BishopMoves.hpp"
 #include "movegen/KingMoves.hpp"
@@ -9,13 +12,12 @@
 #include "types/Types.hpp"
 #include "utils/BitboardTables.hpp"
 #include "utils/MagicBitboards.hpp"
-#include <cstdint>
 
 namespace MoveGen {
 
 // Generates every pseudo-legal move for the engine's current position by
 // calling each piece generator in turn with the right bitboards.
-void generatePseudoLegalMoves(HerodotusEngine &engine, std::vector<Move> &out) {
+void generatePseudoLegalMoves(HerodotusEngine& engine, std::vector<Move>& out) {
   out.reserve(300);
 
   Color side = engine.gameState.activeColor;
@@ -44,7 +46,7 @@ void generatePseudoLegalMoves(HerodotusEngine &engine, std::vector<Move> &out) {
 // every attack that can reach its square, drop friendlies, then use the
 // mailbox to confirm the piece on each threat square is the type that
 // actually attacks along that line.
-bool isKingChecked(HerodotusEngine &engine, Color side) {
+bool isKingChecked(HerodotusEngine& engine, Color side) {
   // This is somewhat long because I have not thought ahead and modularised
   // some of my move logic.
 
@@ -118,7 +120,7 @@ bool isKingChecked(HerodotusEngine &engine, Color side) {
 
 // Filters the pseudo-legal list down to the moves that don't leave our own
 // king in check, one validateMove call each.
-std::vector<Move> pseudoToLegalMoves(HerodotusEngine &engine,
+std::vector<Move> pseudoToLegalMoves(HerodotusEngine& engine,
                                      const std::vector<Move> pseudoLegalMoves) {
   std::vector<Move> legalMoves;
   for (Move move : pseudoLegalMoves) {
@@ -133,8 +135,7 @@ std::vector<Move> pseudoToLegalMoves(HerodotusEngine &engine,
 // True if `move` is legal: plays it out, checks the king, then undoes it.
 // Castling additionally plays the transit square so the king can't move into
 // or through check either.
-bool validateMove(HerodotusEngine &engine, Move move) {
-
+bool validateMove(HerodotusEngine& engine, Move move) {
   if (move.isCastling) {
     // I think this is ok, since we would only validate a move made in the
     // right turn order, so checking the engine for which colour's turn it is
@@ -170,4 +171,4 @@ bool validateMove(HerodotusEngine &engine, Move move) {
   engine.undoMoveFast(move);
   return legal;
 }
-} // namespace MoveGen
+}  // namespace MoveGen

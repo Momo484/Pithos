@@ -1,9 +1,11 @@
 #include "utils/MagicBitboards.hpp"
-#include "types/Square.hpp"
+
 #include <cstdint>
 #include <limits>
 #include <random>
 #include <vector>
+
+#include "types/Square.hpp"
 
 // Magic bitboard support. Holds the naive slider generation (the reference used
 // when building tables) and the search for the magic multipliers that compress
@@ -16,7 +18,7 @@ std::array<std::array<Bitboard, ROOK_TABLE_SIZE>, Square::NUM_SQUARES>
     rookAttacks{};
 std::array<std::array<Bitboard, BISHOP_TABLE_SIZE>, Square::NUM_SQUARES>
     bishopAttacks{};
-} // namespace
+}  // namespace
 
 Bitboard generateRookAttacks(Square start, Bitboard blockers) {
   // Slides each ray to the edge, stopping on (and including) a blocker.
@@ -45,7 +47,7 @@ namespace {
 // possible).
 uint64_t findMagic(Square square, Bitboard mask,
                    Bitboard (*generateAttacks)(Square, Bitboard),
-                   std::mt19937_64 &gen) {
+                   std::mt19937_64& gen) {
   const int bits = std::__popcount(mask);
   const int shift = 64 - bits;
   const std::size_t n = std::size_t(1) << bits;
@@ -97,7 +99,7 @@ uint64_t findMagic(Square square, Bitboard mask,
   }
 }
 
-} // namespace
+}  // namespace
 
 uint64_t findRookMagic(Square square) {
   // Seeded per square so each magic is reproducible and independent of call
@@ -163,4 +165,4 @@ Bitboard getBishopAttacks(int index, Bitboard occupancy) {
 Bitboard getQueenAttacks(int index, Bitboard occupancy) {
   return getRookAttacks(index, occupancy) | getBishopAttacks(index, occupancy);
 }
-} // namespace MagicBitboards
+}  // namespace MagicBitboards

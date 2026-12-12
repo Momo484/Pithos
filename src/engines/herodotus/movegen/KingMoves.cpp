@@ -1,4 +1,5 @@
 #include "movegen/KingMoves.hpp"
+
 #include "types/Bitboard.hpp"
 #include "types/Square.hpp"
 #include "utils/BitboardTables.hpp"
@@ -8,11 +9,10 @@ namespace MoveGen {
 // Generates every pseudo-legal king move for `side`: one-square moves and
 // captures from the king attack table, then castling when the rights are set
 // and the path is empty. The engine's validation decides legality.
-void generateKingMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
+void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        Bitboard friendly, Bitboard enemy, Bitboard all,
-                       Color side, const GameState &state,
-                       std::vector<Move> &out) {
-
+                       Color side, const GameState& state,
+                       std::vector<Move>& out) {
   bool isWhite = side == Color::WHITE;
   Bitboard kingBB = pieces[side][Piece::KING];
   int fromSq = __builtin_ctzll(kingBB);
@@ -115,4 +115,4 @@ void generateKingMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
     }
   }
 }
-} // namespace MoveGen
+}  // namespace MoveGen

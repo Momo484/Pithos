@@ -1,8 +1,9 @@
 #pragma once
 
 #include <optional>
-#include "Types.hpp"
+
 #include "Square.hpp"
+#include "Types.hpp"
 
 // A fully described chess move: applying it to a position (and later undoing
 // it) requires no further board lookups or chess knowledge.

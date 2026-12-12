@@ -1,9 +1,10 @@
-#include <catch2/catch_test_macros.hpp>
-#include "../herodotus/core/HerodotusEngine.hpp"
-#include "../herodotus/types/Move.hpp"
-
 #include <string>
 #include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "../herodotus/core/HerodotusEngine.hpp"
+#include "../herodotus/types/Move.hpp"
 
 namespace {
 
@@ -15,7 +16,7 @@ struct StateSnapshot {
   size_t historySize = 0;
 };
 
-StateSnapshot snapshot(const HerodotusEngine &e) {
+StateSnapshot snapshot(const HerodotusEngine& e) {
   StateSnapshot s;
   for (int c = 0; c < Color::NUM_COLORS; c++) {
     for (int p = 0; p < Piece::NUM_PIECES; p++) {
@@ -31,7 +32,7 @@ StateSnapshot snapshot(const HerodotusEngine &e) {
 }
 
 // Returns a description of the first differing field, or "" if identical.
-std::string firstMismatch(const StateSnapshot &a, const StateSnapshot &b) {
+std::string firstMismatch(const StateSnapshot& a, const StateSnapshot& b) {
   for (int c = 0; c < Color::NUM_COLORS; c++) {
     for (int p = 0; p < Piece::NUM_PIECES; p++) {
       if (a.pieces[c][p] != b.pieces[c][p]) {
@@ -40,35 +41,45 @@ std::string firstMismatch(const StateSnapshot &a, const StateSnapshot &b) {
       }
     }
   }
-  if (a.mailbox != b.mailbox)
+  if (a.mailbox != b.mailbox) {
     return "mailbox";
-  if (a.gameState.activeColor != b.gameState.activeColor)
+  }
+  if (a.gameState.activeColor != b.gameState.activeColor) {
     return "activeColor";
-  if (a.gameState.castlingRights != b.gameState.castlingRights)
+  }
+  if (a.gameState.castlingRights != b.gameState.castlingRights) {
     return "castlingRights";
-  if (a.gameState.halfMoveClock != b.gameState.halfMoveClock)
+  }
+  if (a.gameState.halfMoveClock != b.gameState.halfMoveClock) {
     return "halfMoveClock";
-  if (a.gameState.fullMoveNumber != b.gameState.fullMoveNumber)
+  }
+  if (a.gameState.fullMoveNumber != b.gameState.fullMoveNumber) {
     return "fullMoveNumber";
-  if (a.gameState.enPassant != b.gameState.enPassant)
+  }
+  if (a.gameState.enPassant != b.gameState.enPassant) {
     return "enPassant";
-  if (a.zobristHash != b.zobristHash)
+  }
+  if (a.zobristHash != b.zobristHash) {
     return "zobristHash";
-  if (a.historySize != b.historySize)
+  }
+  if (a.historySize != b.historySize) {
     return "historySize";
+  }
   return "";
 }
 
-bool movesEqual(const std::vector<Move> &a, const std::vector<Move> &b) {
-  if (a.size() != b.size())
+bool movesEqual(const std::vector<Move>& a, const std::vector<Move>& b) {
+  if (a.size() != b.size()) {
     return false;
+  }
   for (size_t i = 0; i < a.size(); i++) {
-    const Move &x = a[i];
-    const Move &y = b[i];
+    const Move& x = a[i];
+    const Move& y = b[i];
     if (x.color != y.color || x.piece != y.piece || x.from != y.from ||
         x.to != y.to || x.captured != y.captured ||
         x.promotion != y.promotion || x.isEnPassant != y.isEnPassant ||
-        x.isCastling != y.isCastling || x.isPawnDoublePush != y.isPawnDoublePush) {
+        x.isCastling != y.isCastling ||
+        x.isPawnDoublePush != y.isPawnDoublePush) {
       return false;
     }
   }
@@ -92,11 +103,10 @@ const std::vector<TestPosition> TEST_POSITIONS = {
     {"black to move", "8/8/8/8/8/8/5k2/4K2R b K - 0 1"},
 };
 
-} // namespace
+}  // namespace
 
-TEST_CASE("makeMove + undoMove restore the full engine state",
-          "[makeundo]") {
-  for (const TestPosition &pos : TEST_POSITIONS) {
+TEST_CASE("makeMove + undoMove restore the full engine state", "[makeundo]") {
+  for (const TestPosition& pos : TEST_POSITIONS) {
     INFO("position: " << pos.name);
 
     HerodotusEngine engine;
@@ -111,11 +121,11 @@ TEST_CASE("makeMove + undoMove restore the full engine state",
 
     REQUIRE_FALSE(originalMoves.empty());
 
-    for (const Move &move : originalMoves) {
+    for (const Move& move : originalMoves) {
       INFO("position: " << pos.name << " | move from=" << (int)move.from.rank
-                        << "," << (int)move.from.file << " to="
-                        << (int)move.to.rank << "," << (int)move.to.file
-                        << " ep=" << move.isEnPassant
+                        << "," << (int)move.from.file
+                        << " to=" << (int)move.to.rank << ","
+                        << (int)move.to.file << " ep=" << move.isEnPassant
                         << " castle=" << move.isCastling
                         << " promo=" << move.promotion.has_value());
 

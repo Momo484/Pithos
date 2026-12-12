@@ -1,4 +1,5 @@
 #include "Piece.hpp"
+
 #include "../Board.hpp"
 
 using namespace std;
@@ -9,24 +10,26 @@ Piece::Piece(bool white, char sym) : isWhite(white), symbol(sym) {}
 // Destructor implementation
 Piece::~Piece() {}
 
-std::vector<Move>
-Piece::getSlidingMoves(const Board &board, Square position,
-                       const std::vector<std::pair<int, int>> &dirs) const {
+std::vector<Move> Piece::getSlidingMoves(
+    const Board& board, Square position,
+    const std::vector<std::pair<int, int>>& dirs) const {
   std::vector<Move> moves;
 
-  for (const auto &dir : dirs) {
+  for (const auto& dir : dirs) {
     Square moveTo = position;
     while (true) {
       moveTo.x += dir.first;
       moveTo.y += dir.second;
 
-      if (!board.onBoard(moveTo))
+      if (!board.onBoard(moveTo)) {
         break;
+      }
 
-      Piece *target = board.getPieceAt(moveTo);
+      Piece* target = board.getPieceAt(moveTo);
 
-      if (target != nullptr && isWhite == target->getIsWhite())
+      if (target != nullptr && isWhite == target->getIsWhite()) {
         break;
+      }
 
       if (target != nullptr) {
         moves.push_back(Move(position, moveTo, MoveType::Capture, isWhite,

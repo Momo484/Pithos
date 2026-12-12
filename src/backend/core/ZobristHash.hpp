@@ -1,6 +1,7 @@
 #pragma once
-#include "Square.hpp"
 #include <cstdint>
+
+#include "Square.hpp"
 
 class ZobristHash {
 private:
@@ -31,7 +32,7 @@ public:
   */
   static void initialise();
 
-  // Getters for each of the possible hashes for XOR-ing 
+  // Getters for each of the possible hashes for XOR-ing
   static uint64_t getPieceHash(char symbol, Square sq);
   static uint64_t getCastlingHash(bool whiteKingSide, bool whiteQueenSide,
                                   bool blackKingSide, bool blackQueenSide);

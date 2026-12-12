@@ -1,6 +1,7 @@
 #pragma once
-#include "Piece.hpp"
 #include <vector>
+
+#include "Piece.hpp"
 
 class Pawn : public Piece {
 private:
@@ -11,5 +12,5 @@ public:
   ~Pawn() override;
 
   // pseudo legal move generation.
-  std::vector<Move> getLegalMoves(const Board &board, Square position) override;
+  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
 };

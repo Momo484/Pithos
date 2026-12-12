@@ -14,10 +14,10 @@ const std::vector<std::pair<int, int>> Knight::moveOffsets = {
 
 // remember this detects pseudo legal moves, larger scales checks, like checking
 // pins, and checks are determined by the board.
-vector<Move> Knight::getLegalMoves(const Board &board, Square position) {
+vector<Move> Knight::getLegalMoves(const Board& board, Square position) {
   vector<Move> moves;
 
-  for (const auto &offset : moveOffsets) {
+  for (const auto& offset : moveOffsets) {
     // we check every move offset using L rule from the starting square
     Square moveTo = {position.x + offset.first, position.y + offset.second};
     // first we check if it is bounds
@@ -26,7 +26,7 @@ vector<Move> Knight::getLegalMoves(const Board &board, Square position) {
       continue;
     }
     // now we check if the square we moving to is friendly
-    Piece *target = board.getPieceAt(moveTo);
+    Piece* target = board.getPieceAt(moveTo);
     if (target != nullptr && isWhite == target->getIsWhite()) {
       // the peice is same colour, cant move there
       continue;

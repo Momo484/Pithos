@@ -6,9 +6,12 @@ Move::Move(Square fromSquare, Square toSquare, MoveType type, bool isWhite)
 
 Move::Move(Square fromSquare, Square toSquare, MoveType type, bool isWhite,
            char capturedPieceSymbol, char promotionPiece)
-    : from(fromSquare), to(toSquare), type(type), isWhite(isWhite),
-      capturedPieceSymbol(capturedPieceSymbol), promotionPiece(promotionPiece) {
-}
+    : from(fromSquare),
+      to(toSquare),
+      type(type),
+      isWhite(isWhite),
+      capturedPieceSymbol(capturedPieceSymbol),
+      promotionPiece(promotionPiece) {}
 
 // Getters
 Square Move::getFrom() const { return from; }

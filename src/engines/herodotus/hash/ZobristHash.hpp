@@ -1,9 +1,10 @@
 #pragma once
 
-#include "../types/Square.hpp"
-#include "types/Types.hpp"
 #include <array>
 #include <cstdint>
+
+#include "../types/Square.hpp"
+#include "types/Types.hpp"
 
 // Zobrist hashing: a position's 64-bit hash is the XOR of random values for
 // the piece placement (piece, square), the side to move, the castling rights
@@ -26,7 +27,8 @@ private:
 
   // pieceSquareTable[square][piece] = random value for that piece on that
   // square. Piece indices 0-5 are white (P, N, B, R, Q, K), 6-11 black.
-  static std::array<std::array<uint64_t, NUM_PIECES>, NUM_SQUARES> pieceSquareTable;
+  static std::array<std::array<uint64_t, NUM_PIECES>, NUM_SQUARES>
+      pieceSquareTable;
 
   // Value XORed in when it's white's turn to move; black's turn adds nothing.
   static uint64_t whiteToMove;

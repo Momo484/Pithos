@@ -4,8 +4,9 @@
 // https://chessprogramming.org/Simplified_Evaluation_Function
 // (CC BY-SA 3.0, chessprogramming.org contributors)
 
-#include "../types/Types.hpp"
 #include <array>
+
+#include "../types/Types.hpp"
 
 namespace PieceSquareTables {
 
@@ -93,29 +94,29 @@ inline constexpr std::array<int, 64> KING_MG = {
 inline constexpr int mirrorSquareIndex(int sqIndex) { return sqIndex ^ 56; }
 
 // White-oriented middlegame table for the given piece type.
-inline constexpr const std::array<int, 64> &mgTable(Piece piece) {
+inline constexpr const std::array<int, 64>& mgTable(Piece piece) {
   switch (piece) {
-  case Piece::PAWN:
-    return PAWN_MG;
-  case Piece::KNIGHT:
-    return KNIGHT_MG;
-  case Piece::BISHOP:
-    return BISHOP_MG;
-  case Piece::ROOK:
-    return ROOK_MG;
-  case Piece::QUEEN:
-    return QUEEN_MG;
-  case Piece::KING:
-  default:
-    return KING_MG;
+    case Piece::PAWN:
+      return PAWN_MG;
+    case Piece::KNIGHT:
+      return KNIGHT_MG;
+    case Piece::BISHOP:
+      return BISHOP_MG;
+    case Piece::ROOK:
+      return ROOK_MG;
+    case Piece::QUEEN:
+      return QUEEN_MG;
+    case Piece::KING:
+    default:
+      return KING_MG;
   }
 }
 
 // Middlegame piece-square value as a color-perspective contribution:
 inline constexpr int mgValue(Piece piece, Color color, int sqIndex) {
-  const int value = mgTable(piece)[(color == Color::WHITE) ? sqIndex
-                                                           : mirrorSquareIndex(sqIndex)];
+  const int value = mgTable(
+      piece)[(color == Color::WHITE) ? sqIndex : mirrorSquareIndex(sqIndex)];
   return value;
 }
 
-} // namespace PieceSquareTables
+}  // namespace PieceSquareTables

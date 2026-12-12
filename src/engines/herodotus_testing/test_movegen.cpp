@@ -1,13 +1,14 @@
+#include <vector>
+
 #include <catch2/catch_test_macros.hpp>
+
 #include "../herodotus/core/HerodotusEngine.hpp"
 #include "../herodotus/movegen/MoveGen.hpp"
 #include "../herodotus/types/Move.hpp"
 
-#include <vector>
-
 namespace {
 
-void setup(HerodotusEngine &e, const std::string &fen) {
+void setup(HerodotusEngine& e, const std::string& fen) {
   if (fen.empty()) {
     e.initialise();
   } else {
@@ -15,7 +16,7 @@ void setup(HerodotusEngine &e, const std::string &fen) {
   }
 }
 
-} // namespace
+}  // namespace
 
 TEST_CASE("MoveGen: starting position has 20 legal moves with expected splits",
           "[movegen]") {
@@ -27,28 +28,28 @@ TEST_CASE("MoveGen: starting position has 20 legal moves with expected splits",
 
   int pawnMoves = 0, knightMoves = 0, bishopMoves = 0, rookMoves = 0,
       queenMoves = 0, kingMoves = 0;
-  for (const Move &m : moves) {
+  for (const Move& m : moves) {
     switch (m.piece) {
-    case Piece::PAWN:
-      pawnMoves++;
-      break;
-    case Piece::KNIGHT:
-      knightMoves++;
-      break;
-    case Piece::BISHOP:
-      bishopMoves++;
-      break;
-    case Piece::ROOK:
-      rookMoves++;
-      break;
-    case Piece::QUEEN:
-      queenMoves++;
-      break;
-    case Piece::KING:
-      kingMoves++;
-      break;
-    default:
-      break;
+      case Piece::PAWN:
+        pawnMoves++;
+        break;
+      case Piece::KNIGHT:
+        knightMoves++;
+        break;
+      case Piece::BISHOP:
+        bishopMoves++;
+        break;
+      case Piece::ROOK:
+        rookMoves++;
+        break;
+      case Piece::QUEEN:
+        queenMoves++;
+        break;
+      case Piece::KING:
+        kingMoves++;
+        break;
+      default:
+        break;
     }
     REQUIRE_FALSE(m.isCastling);
     REQUIRE_FALSE(m.isEnPassant);
@@ -73,7 +74,7 @@ TEST_CASE("MoveGen: every legal move leaves the mover's king out of check",
       "8/8/8/8/8/8/5k2/4K2R b K - 0 1",
   };
 
-  for (const std::string &fen : positions) {
+  for (const std::string& fen : positions) {
     INFO("position: " << (fen.empty() ? std::string("start") : fen));
 
     HerodotusEngine engine;
@@ -82,12 +83,14 @@ TEST_CASE("MoveGen: every legal move leaves the mover's king out of check",
     std::vector<Move> moves = engine.generateAllLegalMoves();
     REQUIRE_FALSE(moves.empty());
 
-    for (const Move &m : moves) {
+    for (const Move& m : moves) {
       engine.makeMove(m);
 
       // Both sides must have exactly one king afterwards.
-      REQUIRE(std::__popcount(engine.getPieceBitboard(Color::WHITE, Piece::KING)) == 1);
-      REQUIRE(std::__popcount(engine.getPieceBitboard(Color::BLACK, Piece::KING)) == 1);
+      REQUIRE(std::__popcount(
+                  engine.getPieceBitboard(Color::WHITE, Piece::KING)) == 1);
+      REQUIRE(std::__popcount(
+                  engine.getPieceBitboard(Color::BLACK, Piece::KING)) == 1);
 
       // The mover must not have left their own king in check.
       REQUIRE_FALSE(MoveGen::isKingChecked(engine, m.color));

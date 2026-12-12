@@ -18,7 +18,7 @@ private:
   Square to;
   MoveType type;
   char capturedPieceSymbol = 0;
-  char promotionPiece = 'q'; // only used for Promotion
+  char promotionPiece = 'q';  // only used for Promotion
   bool isWhite;
 
 public:

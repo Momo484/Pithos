@@ -1,17 +1,18 @@
 #include "movegen/QueenMoves.hpp"
+
+#include <optional>
+
 #include "types/Types.hpp"
 #include "utils/MagicBitboards.hpp"
-#include <optional>
 
 namespace MoveGen {
 
 // Generates every pseudo-legal queen move for `side`. Same shape as
 // generateRookMoves/generateBishopMoves, using getQueenAttacks which OR's the
 // two slider tables together — a queen's moves are exactly their union.
-void generateQueenMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
+void generateQueenMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                         Bitboard friendly, Bitboard enemy, Color side,
-                        std::vector<Move> &out) {
-
+                        std::vector<Move>& out) {
   Bitboard queenBB = pieces[side][Piece::QUEEN];
   // Sliders need every blocker, not just the enemies.
   Bitboard occupancy = friendly | enemy;
@@ -42,4 +43,4 @@ void generateQueenMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
   }
 }
 
-} // namespace MoveGen
+}  // namespace MoveGen

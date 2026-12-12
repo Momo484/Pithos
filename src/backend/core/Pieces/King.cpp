@@ -7,21 +7,22 @@ King::King(bool isWhite) : Piece(isWhite, (isWhite ? 'K' : 'k')) {}
 King::~King() {}
 
 const std::vector<std::pair<int, int>> King::dirs = {
-    {1, 0}, {-1, 0}, {0, 1},  {0, -1}, // Rook dirs
-    {1, 1}, {1, -1}, {-1, 1}, {-1, -1} // Bishop dirs
+    {1, 0}, {-1, 0}, {0, 1},  {0, -1},  // Rook dirs
+    {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  // Bishop dirs
 };
 
-vector<Move> King::getLegalMoves(const Board &board, Square position) {
+vector<Move> King::getLegalMoves(const Board& board, Square position) {
   vector<Move> moves;
   // lets first check all the 1 steppers
-  for (const auto &dir : dirs) {
+  for (const auto& dir : dirs) {
     Square moveTo = {position.x + dir.first, position.y + dir.second};
 
     // first, bound checking
-    if (!board.onBoard(moveTo))
+    if (!board.onBoard(moveTo)) {
       continue;
+    }
 
-    Piece *target = board.getPieceAt(moveTo);
+    Piece* target = board.getPieceAt(moveTo);
     if (target == nullptr) {
       // we good to move here pseuo-legally
       moves.push_back(Move(position, moveTo, MoveType::Normal, isWhite));
@@ -42,16 +43,19 @@ vector<Move> King::getLegalMoves(const Board &board, Square position) {
   if (kingSide) {
     Square s1 = {position.x + 1, position.y};
     Square s2 = {position.x + 2, position.y};
-    if (!board.getPieceAt(s1) && !board.getPieceAt(s2))
+    if (!board.getPieceAt(s1) && !board.getPieceAt(s2)) {
       moves.push_back(Move(position, s2, MoveType::CastleKingSide, isWhite));
+    }
   }
 
   if (queenSide) {
     Square s1 = {position.x - 1, position.y};
     Square s2 = {position.x - 2, position.y};
     Square s3 = {position.x - 3, position.y};
-    if (!board.getPieceAt(s1) && !board.getPieceAt(s2) && !board.getPieceAt(s3))
+    if (!board.getPieceAt(s1) && !board.getPieceAt(s2) &&
+        !board.getPieceAt(s3)) {
       moves.push_back(Move(position, s2, MoveType::CastleQueenSide, isWhite));
+    }
   }
 
   return moves;

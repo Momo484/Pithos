@@ -1,16 +1,17 @@
 #pragma once
+#include <QMainWindow>
+
 #include "BoardWidget.hpp"
 #include "Game.hpp"
 #include "SidePanel.hpp"
-#include <QMainWindow>
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
 public:
-  explicit MainWindow(QWidget *parent = nullptr);
+  explicit MainWindow(QWidget* parent = nullptr);
 
 private:
   Game game;
-  BoardWidget *board;
-  SidePanel *panel;
+  BoardWidget* board;
+  SidePanel* panel;
 };

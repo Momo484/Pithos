@@ -1,4 +1,5 @@
 #include "movegen/PawnMoves.hpp"
+
 #include "types/Move.hpp"
 #include "types/Square.hpp"
 
@@ -7,11 +8,10 @@ namespace MoveGen {
 // Generates every pseudo-legal pawn move for `side`: pushes, captures,
 // promotions and en passant. The logic is written out twice, once per colour,
 // since pawn direction depends on which colour is moving.
-void generatePawnMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
+void generatePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        Bitboard friendly, Bitboard enemy, Bitboard all,
-                       Color side, const GameState &state,
-                       std::vector<Move> &out) {
-
+                       Color side, const GameState& state,
+                       std::vector<Move>& out) {
   bool isWhite = side == Color::WHITE;
   Bitboard empty = ~all;
 
@@ -215,4 +215,4 @@ void generatePawnMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
   }
 }
 
-} // namespace MoveGen
+}  // namespace MoveGen

@@ -1,7 +1,5 @@
 #include "HerodotusEngine.hpp"
-#include "hash/ZobristHash.hpp"
-#include "types/GameState.hpp"
-#include "utils/MagicBitboards.hpp"
+
 #include <cassert>
 #include <cctype>
 #include <iostream>
@@ -9,6 +7,10 @@
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include "hash/ZobristHash.hpp"
+#include "types/GameState.hpp"
+#include "utils/MagicBitboards.hpp"
 
 // Implementation of the engine: position setup, FEN loading, board printing,
 // and move make/undo with incremental mailbox and hash updates.
@@ -56,8 +58,8 @@ void HerodotusEngine::setupStartingPosition() {
 
 // Clears every piece bitboard.
 void HerodotusEngine::clearBoard() {
-  for (auto &colorArray : pieces) {
-    for (auto &bb : colorArray) {
+  for (auto& colorArray : pieces) {
+    for (auto& bb : colorArray) {
       bb = 0ULL;
     }
   }
@@ -97,7 +99,7 @@ void HerodotusEngine::initialise() {
 
   // Reset the game state.
   gameState.activeColor = Color::WHITE;
-  gameState.castlingRights = 0x0F; // All castling rights available
+  gameState.castlingRights = 0x0F;  // All castling rights available
   gameState.halfMoveClock = 0;
   gameState.fullMoveNumber = 1;
   gameState.enPassant = std::nullopt;
@@ -114,7 +116,7 @@ void HerodotusEngine::initialise() {
 
 // Rebuilds the engine from a six-field FEN string. The parser is lenient: a
 // missing side to move or move counters fall back to white to move and move 1.
-void HerodotusEngine::loadFEN(const std::string &fen) {
+void HerodotusEngine::loadFEN(const std::string& fen) {
   clearBoard();
 
   gameState = GameState{};
@@ -143,27 +145,27 @@ void HerodotusEngine::loadFEN(const std::string &fen) {
       bool isWhite = std::isupper(static_cast<unsigned char>(ch));
       Piece piece;
       switch (std::tolower(static_cast<unsigned char>(ch))) {
-      case 'p':
-        piece = Piece::PAWN;
-        break;
-      case 'n':
-        piece = Piece::KNIGHT;
-        break;
-      case 'b':
-        piece = Piece::BISHOP;
-        break;
-      case 'r':
-        piece = Piece::ROOK;
-        break;
-      case 'q':
-        piece = Piece::QUEEN;
-        break;
-      case 'k':
-        piece = Piece::KING;
-        break;
-      default:
-        piece = Piece::NUM_PIECES;
-        break;
+        case 'p':
+          piece = Piece::PAWN;
+          break;
+        case 'n':
+          piece = Piece::KNIGHT;
+          break;
+        case 'b':
+          piece = Piece::BISHOP;
+          break;
+        case 'r':
+          piece = Piece::ROOK;
+          break;
+        case 'q':
+          piece = Piece::QUEEN;
+          break;
+        case 'k':
+          piece = Piece::KING;
+          break;
+        default:
+          piece = Piece::NUM_PIECES;
+          break;
       }
       pieces[isWhite ? Color::WHITE : Color::BLACK][piece] |=
           (1ULL << (rank * 8 + file));
@@ -180,20 +182,20 @@ void HerodotusEngine::loadFEN(const std::string &fen) {
   gameState.castlingRights = 0;
   for (char ch : castlingField) {
     switch (ch) {
-    case 'K':
-      gameState.castlingRights |= GameState::WHITE_KINGSIDE_CASTLE;
-      break;
-    case 'Q':
-      gameState.castlingRights |= GameState::WHITE_QUEENSIDE_CASTLE;
-      break;
-    case 'k':
-      gameState.castlingRights |= GameState::BLACK_KINGSIDE_CASTLE;
-      break;
-    case 'q':
-      gameState.castlingRights |= GameState::BLACK_QUEENSIDE_CASTLE;
-      break;
-    default:
-      break;
+      case 'K':
+        gameState.castlingRights |= GameState::WHITE_KINGSIDE_CASTLE;
+        break;
+      case 'Q':
+        gameState.castlingRights |= GameState::WHITE_QUEENSIDE_CASTLE;
+        break;
+      case 'k':
+        gameState.castlingRights |= GameState::BLACK_KINGSIDE_CASTLE;
+        break;
+      case 'q':
+        gameState.castlingRights |= GameState::BLACK_QUEENSIDE_CASTLE;
+        break;
+      default:
+        break;
     }
   }
 
@@ -248,7 +250,7 @@ void HerodotusEngine::initialiseHash() {
 
 // Rebuilds the mailbox from the bitboards, setting empty squares to NUM_PIECES.
 void HerodotusEngine::syncMailbox() {
-  for (auto &entry : mailbox) {
+  for (auto& entry : mailbox) {
     entry = Piece::NUM_PIECES;
   }
   for (int color = 0; color < Color::NUM_COLORS; color++) {
@@ -275,7 +277,7 @@ void HerodotusEngine::printBoardState() {
 
     for (int piece = 0; piece < Piece::NUM_PIECES; piece++) {
       // Character for this piece (the king is the default).
-      char pieceChar = 'k'; // Default to king, overridden below
+      char pieceChar = 'k';  // Default to king, overridden below
       if (piece == Piece::PAWN) {
         pieceChar = 'p';
       } else if (piece == Piece::BISHOP) {
@@ -464,20 +466,20 @@ void HerodotusEngine::makeMove(Move move) {
       }
     } else if (p == Piece::ROOK) {
       switch (sqIdx(sq)) {
-      case 0: // a1
-        gameState.castlingRights &= ~gameState.WHITE_QUEENSIDE_CASTLE;
-        break;
-      case 7: // h1
-        gameState.castlingRights &= ~gameState.WHITE_KINGSIDE_CASTLE;
-        break;
-      case 56: // a8
-        gameState.castlingRights &= ~gameState.BLACK_QUEENSIDE_CASTLE;
-        break;
-      case 63: // h8
-        gameState.castlingRights &= ~gameState.BLACK_KINGSIDE_CASTLE;
-        break;
-      default:
-        break;
+        case 0:  // a1
+          gameState.castlingRights &= ~gameState.WHITE_QUEENSIDE_CASTLE;
+          break;
+        case 7:  // h1
+          gameState.castlingRights &= ~gameState.WHITE_KINGSIDE_CASTLE;
+          break;
+        case 56:  // a8
+          gameState.castlingRights &= ~gameState.BLACK_QUEENSIDE_CASTLE;
+          break;
+        case 63:  // h8
+          gameState.castlingRights &= ~gameState.BLACK_KINGSIDE_CASTLE;
+          break;
+        default:
+          break;
       }
     }
   };
@@ -507,7 +509,7 @@ void HerodotusEngine::undoMove(void) {
   auto sqIdx = [](Square s) { return s.rank * 8 + s.file; };
   boardStateHashCount[zobristHash]--;
 
-  const Move &move = memento.move;
+  const Move& move = memento.move;
 
   // Remove the current state from the hash.
   if (!move.promotion.has_value()) {

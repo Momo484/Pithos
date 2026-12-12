@@ -1,20 +1,20 @@
-#include <catch2/catch_test_macros.hpp>
-#include "../herodotus/core/HerodotusEngine.hpp"
-
-
 #include <chrono>
 #include <iostream>
 
+#include <catch2/catch_test_macros.hpp>
+
+#include "../herodotus/core/HerodotusEngine.hpp"
+
 // 1. The Recursive Perft Function
-uint64_t runPerft(HerodotusEngine &engine, int depth) {
+uint64_t runPerft(HerodotusEngine& engine, int depth) {
   if (depth == 0) {
     return 1ULL;
   }
 
   uint64_t nodes = 0;
-  const std::vector<Move> &moves = engine.generateAllLegalMoves();
+  const std::vector<Move>& moves = engine.generateAllLegalMoves();
 
-  for (const Move &move : moves) {
+  for (const Move& move : moves) {
     engine.makeMove(move);
     nodes += runPerft(engine, depth - 1);
     engine.undoMove();
@@ -54,7 +54,7 @@ void runPerftWithTiming(int depth, uint64_t expectedNodes) {
 }
 
 // 2b. The FEN-based Benchmarking Wrapper
-void runPerftFromFENWithTiming(const std::string &fen, int depth,
+void runPerftFromFENWithTiming(const std::string& fen, int depth,
                                uint64_t expectedNodes) {
   HerodotusEngine engine;
   engine.loadFEN(fen);
@@ -113,8 +113,7 @@ TEST_CASE("Perft: Position 3", "[perft]") {
 
 TEST_CASE("Perft: Position 4", "[perft]") {
   std::cout << "\n--- Position 4 Perft ---\n";
-  const std::string position4 =
-      "r3k2r/1b4bq/8/8/8/8/7B/R3K2R w KQkq - 0 1";
+  const std::string position4 = "r3k2r/1b4bq/8/8/8/8/7B/R3K2R w KQkq - 0 1";
 
   SECTION("Depth 1") { runPerftFromFENWithTiming(position4, 1, 26); }
   SECTION("Depth 2") { runPerftFromFENWithTiming(position4, 2, 1141); }

@@ -1,12 +1,13 @@
 #pragma once
-#include "BoardMemento.hpp"
-#include "Pieces/Piece.hpp"
-#include "Square.hpp"
 #include <cstdint>
 #include <memory>
 #include <stack>
 #include <string>
 #include <unordered_map>
+
+#include "BoardMemento.hpp"
+#include "Pieces/Piece.hpp"
+#include "Square.hpp"
 
 class Piece;
 
@@ -58,7 +59,7 @@ public:
    * @brief finds and returns a raw pointer to the piece at the given square.
    * @return A raw pointer to a piece at the square passed in by the parameter.
    */
-  Piece *getPieceAt(Square sq) const;
+  Piece* getPieceAt(Square sq) const;
 
   /**
    * @brief returns the character of the peice at the particular square on the

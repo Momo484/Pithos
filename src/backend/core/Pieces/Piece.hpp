@@ -1,8 +1,9 @@
 #pragma once
-#include "../Board.hpp"
-#include "../Move.hpp"   // Needs this for the getLegalMoves return type
-#include "../Square.hpp" // Now Piece knows what a Square is
 #include <vector>
+
+#include "../Board.hpp"
+#include "../Move.hpp"    // Needs this for the getLegalMoves return type
+#include "../Square.hpp"  // Now Piece knows what a Square is
 
 // Forward declaration: We promise the compiler that 'Board' exists elsewhere.
 // This prevents circular dependency errors when Piece and Board look at each
@@ -12,7 +13,7 @@ class Board;
 class Piece {
 protected:
   bool isWhite;
-  char symbol; // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white peices.
+  char symbol;  // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white peices.
 
   /**
    * @brief Generates the list of sliding moves ray case in the given
@@ -20,9 +21,9 @@ protected:
    * Bishop and Queen Pieces
    * @return A list of pseudo-legal moves in the given directions.
    */
-  std::vector<Move>
-  getSlidingMoves(const Board &board, Square Position,
-                  const std::vector<std::pair<int, int>> &dirs) const;
+  std::vector<Move> getSlidingMoves(
+      const Board& board, Square Position,
+      const std::vector<std::pair<int, int>>& dirs) const;
 
 public:
   // Constructor
@@ -42,6 +43,6 @@ public:
    * @param position The position of this piece on the board
    * @return A list of pseudo-legal Move objects.
    */
-  virtual std::vector<Move> getLegalMoves(const Board &board,
+  virtual std::vector<Move> getLegalMoves(const Board& board,
                                           Square position) = 0;
 };

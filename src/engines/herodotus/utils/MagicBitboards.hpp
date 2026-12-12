@@ -1,9 +1,10 @@
 #pragma once
 
-#include "types/Bitboard.hpp"
-#include "types/Square.hpp"
 #include <array>
 #include <cstddef>
+
+#include "types/Bitboard.hpp"
+#include "types/Square.hpp"
 
 // Magic bitboards: precomputed attack lookup for the sliding pieces (rooks,
 // bishops, queens). For an example of how they are used, see QueenMoves.cpp:
@@ -144,9 +145,9 @@ constexpr std::array<int, Square::NUM_SQUARES> generateBishopShifts() {
 
 constexpr auto bishopShifts = generateBishopShifts();
 
-constexpr std::size_t ROOK_TABLE_SIZE = 1 << 12; // 12 = max rook relevant bits
-constexpr std::size_t BISHOP_TABLE_SIZE = 1
-                                          << 9; // 9  = max bishop relevant bits
+constexpr std::size_t ROOK_TABLE_SIZE = 1 << 12;  // 12 = max rook relevant bits
+constexpr std::size_t BISHOP_TABLE_SIZE =
+    1 << 9;  // 9  = max bishop relevant bits
 
 // Fills the rook and bishop attack tables. Must run once at startup, before
 // any of the getters below are called.
@@ -157,7 +158,6 @@ Bitboard getRookAttacks(int index, Bitboard occupancy);
 Bitboard getBishopAttacks(int index, Bitboard occupancy);
 // Rook and bishop attacks OR'd together — a queen's moves are their union.
 Bitboard getQueenAttacks(int index, Bitboard occupancy);
-
 
 // Here follows prototypes for naive move generation for both bishops and
 // rooks.
@@ -171,6 +171,7 @@ uint64_t findBishopMagic(Square square);
 
 // Magic numbers for speed! Cross-check: all magics verified against the
 // naive slider.
+// clang-format off
 constexpr std::array<Bitboard, Square::NUM_SQUARES> ROOK_MAGICS = {
     0x0080102040008000ULL,     0x3040084010002000ULL,     0x0d00200041011008ULL,     0x0100081000042102ULL,
     0x1001001008402080ULL,     0x4100040002080100ULL,     0x820008042100c200ULL,     0x0200008844010022ULL,
@@ -208,4 +209,5 @@ constexpr std::array<Bitboard, Square::NUM_SQUARES> BISHOP_MAGICS = {
     0x2094208044202024ULL,     0x88800100aa100220ULL,     0x00008e0100411000ULL,     0x01804020206a0804ULL,
     0x2040300004208200ULL,     0x280038104a101b14ULL,     0x0100c11081010100ULL,     0x004052008200810aULL,
 };
-} // namespace MagicBitboards
+// clang-format on
+}  // namespace MagicBitboards

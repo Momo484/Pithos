@@ -1,4 +1,5 @@
 #include "ZobristHash.hpp"
+
 #include <cctype>
 #include <random>
 
@@ -10,26 +11,27 @@ uint64_t ZobristHash::enPassantFiles[8];
 
 int ZobristHash::getPieceIndex(char symbol) {
   switch (std::tolower(symbol)) {
-  case 'p':
-    return std::isupper(symbol) ? 0 : 6;
-  case 'n':
-    return std::isupper(symbol) ? 1 : 7;
-  case 'b':
-    return std::isupper(symbol) ? 2 : 8;
-  case 'r':
-    return std::isupper(symbol) ? 3 : 9;
-  case 'q':
-    return std::isupper(symbol) ? 4 : 10;
-  case 'k':
-    return std::isupper(symbol) ? 5 : 11;
-  default:
-    return -1;
+    case 'p':
+      return std::isupper(symbol) ? 0 : 6;
+    case 'n':
+      return std::isupper(symbol) ? 1 : 7;
+    case 'b':
+      return std::isupper(symbol) ? 2 : 8;
+    case 'r':
+      return std::isupper(symbol) ? 3 : 9;
+    case 'q':
+      return std::isupper(symbol) ? 4 : 10;
+    case 'k':
+      return std::isupper(symbol) ? 5 : 11;
+    default:
+      return -1;
   }
 }
 
 void ZobristHash::initialise() {
-  if (initialised)
+  if (initialised) {
     return;
+  }
 
   // It is currently fixed for reproducability
   std::mt19937_64 rng(0xDEADBEEF);
@@ -60,32 +62,39 @@ void ZobristHash::initialise() {
 
 uint64_t ZobristHash::getPieceHash(char symbol, Square sq) {
   int pieceIdx = ZobristHash::getPieceIndex(symbol);
-  if (pieceIdx < 0)
+  if (pieceIdx < 0) {
     return 0;
+  }
 
   int squareIdx = sq.y * 8 + sq.x;
-  if (squareIdx < 0 || squareIdx >= NUM_SQUARES)
+  if (squareIdx < 0 || squareIdx >= NUM_SQUARES) {
     return 0;
+  }
   return pieceSquareTable[squareIdx][pieceIdx];
 }
 
 uint64_t ZobristHash::getCastlingHash(bool whiteKingSide, bool whiteQueenSide,
                                       bool blackKingSide, bool blackQueenSide) {
   int idx = 0;
-  if (whiteKingSide)
+  if (whiteKingSide) {
     idx |= 0x1;
-  if (whiteQueenSide)
+  }
+  if (whiteQueenSide) {
     idx |= 0x2;
-  if (blackKingSide)
+  }
+  if (blackKingSide) {
     idx |= 0x4;
-  if (blackQueenSide)
+  }
+  if (blackQueenSide) {
     idx |= 0x8;
+  }
   return castlingRights[idx];
 }
 
 uint64_t ZobristHash::getEnPassantHash(Square epTarget) {
-  if (epTarget.x < 0 || epTarget.x >= 8)
+  if (epTarget.x < 0 || epTarget.x >= 8) {
     return 0;
+  }
   return enPassantFiles[epTarget.x];
 }
 

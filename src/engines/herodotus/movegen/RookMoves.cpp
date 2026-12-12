@@ -1,17 +1,18 @@
 #include "movegen/RookMoves.hpp"
+
+#include <optional>
+
 #include "types/Types.hpp"
 #include "utils/MagicBitboards.hpp"
-#include <optional>
 
 namespace MoveGen {
 
 // Generates every pseudo-legal rook move for `side`. Same shape as
 // generateBishopMoves, just against the rook attack tables (ranks and files)
 // instead of the diagonals.
-void generateRookMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
+void generateRookMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        Bitboard friendly, Bitboard enemy, Color side,
-                       std::vector<Move> &out) {
-
+                       std::vector<Move>& out) {
   Bitboard rookBB = pieces[side][Piece::ROOK];
   // Sliders need every blocker, not just the enemies.
   Bitboard occupancy = friendly | enemy;
@@ -42,4 +43,4 @@ void generateRookMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
   }
 }
 
-} // namespace MoveGen
+}  // namespace MoveGen

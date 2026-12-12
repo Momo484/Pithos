@@ -1,4 +1,5 @@
 #include "Game.hpp"
+
 #include <unordered_set>
 
 Game::Game() {}
@@ -32,9 +33,10 @@ void Game::updateResult() {
   result = GameResult::Ongoing;
 }
 
-bool Game::submitMove(const std::string &uci) {
-  if (result != GameResult::Ongoing)
+bool Game::submitMove(const std::string& uci) {
+  if (result != GameResult::Ongoing) {
     return false;
+  }
 
   // uci is purely, square to square, and promo peice appending if it wants it
   Square from = {uci[0] - 'a', uci[1] - '1'};
@@ -48,14 +50,15 @@ bool Game::submitMove(const std::string &uci) {
   // Find any move that matches the start and end square, this should be unique,
   // as the start square is unique, it also has to match the promotion tho if
   // the uci is a promotion asking move.
-  auto it = std::find_if(legal.begin(), legal.end(), [&](const Move &m) {
+  auto it = std::find_if(legal.begin(), legal.end(), [&](const Move& m) {
     return m.getFrom() == from && m.getTo() == to &&
            (promo == 0 || m.getPromotionPiece() == promo);
   });
 
   // if that move has not been found then we return false.
-  if (it == legal.end())
+  if (it == legal.end()) {
     return false;
+  }
   // otherwise we make the move. it is guarenteed to be legal.
   board.makeMove(*it);
   whiteTurn = !whiteTurn;
@@ -66,13 +69,13 @@ bool Game::submitMove(const std::string &uci) {
 void Game::undoMove() {
   whiteTurn = !whiteTurn;
   board.undoMove();
-  updateResult(); 
+  updateResult();
 }
 
 std::unordered_set<Square, SquareHash> Game::getLegalDestinations(Square from) {
   const auto legal = board.generateAllLegalMoves(whiteTurn);
   std::unordered_set<Square, SquareHash> destinations;
-  for (const Move &m : legal) {
+  for (const Move& m : legal) {
     if (m.getFrom() == from) {
       destinations.insert(m.getTo());
     }

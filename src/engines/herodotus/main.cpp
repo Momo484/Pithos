@@ -1,6 +1,7 @@
-#include "core/HerodotusEngine.hpp"
 #include <cstddef>
 #include <iostream>
+
+#include "core/HerodotusEngine.hpp"
 
 // Demo entry point: set up the starting position, print the board and list the
 // legal moves from it.

@@ -9,7 +9,6 @@ Bishop::~Bishop() {}
 const std::vector<std::pair<int, int>> Bishop::dirs = {
     {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
-vector<Move> Bishop::getLegalMoves(const Board &board, Square position) {
-
+vector<Move> Bishop::getLegalMoves(const Board& board, Square position) {
   return getSlidingMoves(board, position, dirs);
 }

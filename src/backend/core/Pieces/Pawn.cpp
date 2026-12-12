@@ -1,4 +1,5 @@
 #include "Pawn.hpp"
+
 #include <cstddef>
 
 using namespace std;
@@ -9,13 +10,13 @@ Pawn::~Pawn() {
   // Destructor
 }
 
-vector<Move> Pawn::getLegalMoves(const Board &board, Square position) {
+vector<Move> Pawn::getLegalMoves(const Board& board, Square position) {
   vector<Move> moves;
 
   // 1. Setup our multipliers and ranks based on color
   int dir = isWhite ? 1 : -1;
   int epRank =
-      isWhite ? 4 : 3; // The Y-index where En Passant is legally possible
+      isWhite ? 4 : 3;  // The Y-index where En Passant is legally possible
   int leapRank = isWhite ? 1 : 6;
   int promotionRank = isWhite ? 7 : 0;
 
@@ -51,7 +52,7 @@ vector<Move> Pawn::getLegalMoves(const Board &board, Square position) {
   // Left Diagonal
   Square leftDiag = {position.x - 1, position.y + dir};
   if (board.onBoard(leftDiag)) {
-    Piece *target = board.getPieceAt(leftDiag);
+    Piece* target = board.getPieceAt(leftDiag);
     // Ensure there is a piece AND it belongs to the enemy
     if (target != nullptr && target->getIsWhite() != this->isWhite) {
       if (leftDiag.y == promotionRank) {
@@ -72,7 +73,7 @@ vector<Move> Pawn::getLegalMoves(const Board &board, Square position) {
   // Right Diagonal
   Square rightDiag = {position.x + 1, position.y + dir};
   if (board.onBoard(rightDiag)) {
-    Piece *target = board.getPieceAt(rightDiag);
+    Piece* target = board.getPieceAt(rightDiag);
     if (target != nullptr && target->getIsWhite() != this->isWhite) {
       if (rightDiag.y == promotionRank) {
         moves.push_back(Move(position, rightDiag, MoveType::Promotion, isWhite,

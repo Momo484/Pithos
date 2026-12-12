@@ -1,9 +1,9 @@
 #include <catch2/catch_test_macros.hpp>
+
 #include "../herodotus/core/HerodotusEngine.hpp"
 #include "../herodotus/movegen/MoveGen.hpp"
 
-TEST_CASE("KingCheck: not in check from the starting position",
-          "[kingcheck]") {
+TEST_CASE("KingCheck: not in check from the starting position", "[kingcheck]") {
   HerodotusEngine e;
   e.initialise();
   REQUIRE_FALSE(MoveGen::isKingChecked(e, Color::WHITE));
@@ -17,8 +17,7 @@ TEST_CASE("KingCheck: back-rank rook check on the white king", "[kingcheck]") {
   REQUIRE_FALSE(MoveGen::isKingChecked(e, Color::BLACK));
 }
 
-TEST_CASE("KingCheck: diagonal bishop check on the white king",
-          "[kingcheck]") {
+TEST_CASE("KingCheck: diagonal bishop check on the white king", "[kingcheck]") {
   // Bishop b4 -> c3 -> d2 -> e1 (all empty).
   HerodotusEngine e;
   e.loadFEN("4k3/8/8/8/1b6/8/8/4K3 w - - 0 1");

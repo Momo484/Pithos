@@ -1,4 +1,5 @@
 #include "movegen/KnightMoves.hpp"
+
 #include "types/Bitboard.hpp"
 #include "utils/BitboardTables.hpp"
 
@@ -7,9 +8,9 @@ namespace MoveGen {
 // Generates every pseudo-legal knight move for `side`. For each knight: look
 // up its attack table, drop friendly squares, then emit the captures (with the
 // piece from `mailbox`) and quiet moves as separate lists.
-void generateKnightMoves(const PositionBitboards &pieces,
-                         const Mailbox &mailbox, Bitboard friendly,
-                         Bitboard enemy, Color side, std::vector<Move> &out) {
+void generateKnightMoves(const PositionBitboards& pieces,
+                         const Mailbox& mailbox, Bitboard friendly,
+                         Bitboard enemy, Color side, std::vector<Move>& out) {
   Bitboard knightBB = pieces[side][Piece::KNIGHT];
   while (knightBB) {
     int index = __builtin_ctzll(knightBB);
@@ -30,7 +31,8 @@ void generateKnightMoves(const PositionBitboards &pieces,
     while (moves) {
       int moveIdx = __builtin_ctzll(moves);
       Square to = Square::fromIndex(moveIdx);
-      out.push_back({side, Piece::KNIGHT, from, to, std::nullopt, std::nullopt, false, false, false});
+      out.push_back({side, Piece::KNIGHT, from, to, std::nullopt, std::nullopt,
+                     false, false, false});
       moves &= moves - 1;
     }
 
@@ -38,4 +40,4 @@ void generateKnightMoves(const PositionBitboards &pieces,
   }
 }
 
-} // namespace MoveGen
+}  // namespace MoveGen

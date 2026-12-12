@@ -1,7 +1,9 @@
 #include "movegen/BishopMoves.hpp"
+
+#include <optional>
+
 #include "types/Types.hpp"
 #include "utils/MagicBitboards.hpp"
-#include <optional>
 
 namespace MoveGen {
 
@@ -9,9 +11,9 @@ namespace MoveGen {
 // the magic bitboard tables for its diagonal attacks against the full
 // occupancy, drop friendly squares, then emit captures (with the piece from
 // `mailbox`) and quiet moves as separate lists.
-void generateBishopMoves(const PositionBitboards &pieces,
-                         const Mailbox &mailbox, Bitboard friendly,
-                         Bitboard enemy, Color side, std::vector<Move> &out) {
+void generateBishopMoves(const PositionBitboards& pieces,
+                         const Mailbox& mailbox, Bitboard friendly,
+                         Bitboard enemy, Color side, std::vector<Move>& out) {
   Bitboard bishopBB = pieces[side][Piece::BISHOP];
   // Sliders need every blocker, not just the enemies.
   Bitboard occupancy = friendly | enemy;
@@ -42,4 +44,4 @@ void generateBishopMoves(const PositionBitboards &pieces,
   }
 }
 
-} // namespace MoveGen
+}  // namespace MoveGen

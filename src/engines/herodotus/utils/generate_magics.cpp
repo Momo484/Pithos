@@ -6,12 +6,12 @@
 // Build:  cmake --build build --target generate_magics
 // Run:    ./build/generate_magics
 
-#include "utils/MagicBitboards.hpp"
-
 #include <array>
 #include <cstdint>
 #include <cstdio>
 #include <vector>
+
+#include "utils/MagicBitboards.hpp"
 
 using namespace MagicBitboards;
 
@@ -38,7 +38,7 @@ bool verifyMagic(Square square, Bitboard mask, int shift, uint64_t magic,
   return true;
 }
 
-void printU64Array(const char *name, const std::array<uint64_t, 64> &values) {
+void printU64Array(const char* name, const std::array<uint64_t, 64>& values) {
   std::printf("constexpr std::array<Bitboard, Square::NUM_SQUARES> %s = {\n",
               name);
   for (int i = 0; i < 64; i++) {
@@ -48,7 +48,7 @@ void printU64Array(const char *name, const std::array<uint64_t, 64> &values) {
   std::printf("};\n\n");
 }
 
-void printIntArray(const char *name, const std::array<int, 64> &values) {
+void printIntArray(const char* name, const std::array<int, 64>& values) {
   std::printf("constexpr std::array<int, Square::NUM_SQUARES> %s = {", name);
   for (int i = 0; i < 64; i++) {
     if (i % 16 == 0) {
@@ -59,7 +59,7 @@ void printIntArray(const char *name, const std::array<int, 64> &values) {
   std::printf("\n};\n\n");
 }
 
-} // namespace
+}  // namespace
 
 int main() {
   std::array<uint64_t, 64> rookMagics{};
