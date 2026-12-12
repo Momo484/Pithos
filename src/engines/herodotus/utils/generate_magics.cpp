@@ -1,5 +1,5 @@
 // Standalone tool: searches for rook/bishop magic multipliers and prints them
-// as C++ array literals, ready to paste into MagicBitboards.hpp. It also prints
+// as C++ array literals, ready to paste into magic_bitboards.hpp. It also prints
 // the per-square shifts and re-verifies every magic against the naive slider, so
 // a bad magic can never be silently baked in.
 //
@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <vector>
 
-#include "utils/MagicBitboards.hpp"
+#include "utils/magic_bitboards.hpp"
 
 using namespace magic_bitboards;
 
@@ -39,7 +39,7 @@ bool VerifyMagic(Square square, Bitboard mask, int shift, uint64_t magic,
 }
 
 void PrintU64Array(const char* name, const std::array<uint64_t, 64>& values) {
-  std::printf("constexpr std::array<Bitboard, Square::NUM_SQUARES> %s = {\n",
+  std::printf("constexpr std::array<Bitboard, Square::kNumSquares> %s = {\n",
               name);
   for (int i = 0; i < 64; i++) {
     std::printf("    0x%016llxULL,%s", (unsigned long long)values[i],
@@ -49,7 +49,7 @@ void PrintU64Array(const char* name, const std::array<uint64_t, 64>& values) {
 }
 
 void PrintIntArray(const char* name, const std::array<int, 64>& values) {
-  std::printf("constexpr std::array<int, Square::NUM_SQUARES> %s = {", name);
+  std::printf("constexpr std::array<int, Square::kNumSquares> %s = {", name);
   for (int i = 0; i < 64; i++) {
     if (i % 16 == 0) {
       std::printf("\n    ");
@@ -92,8 +92,8 @@ int main() {
               all_valid ? "all magics verified against the naive slider"
                         : "VERIFICATION FAILED - do not use these magics");
 
-  PrintU64Array("ROOK_MAGICS", rook_magics);
-  PrintU64Array("BISHOP_MAGICS", bishop_magics);
+  PrintU64Array("kRookMagics", rook_magics);
+  PrintU64Array("kBishopMagics", bishop_magics);
   PrintIntArray("ROOK_SHIFTS", kRookShifts);
   PrintIntArray("BISHOP_SHIFTS", kBishopShifts);
 

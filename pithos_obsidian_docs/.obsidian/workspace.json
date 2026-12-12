@@ -192,6 +192,7 @@
   "lastOpenFiles": [
     "Herodotus/board_evaluation/BoardEvaluation.hpp.md",
     "Herodotus/board_evaluation/BoardEvaluation.cpp.md",
+    "Herodotus/board_evaluation",
     "Herodotus/movegen/RookMoves hpp.md",
     "Herodotus/movegen/KnightMoves hpp.md",
     "Herodotus/movegen/KnightMoves cpp.md",
@@ -204,7 +205,6 @@
     "Herodotus/hash/ZobristHash hpp.md",
     "Herodotus/hash/ZobristHash cpp.md",
     "Herodotus/core/HerodotusEngine cpp.md",
-    "Herodotus/board_evaluation",
     "Untitled",
     "Herodotus/Landing Page.md",
     "Herodotus/main cpp.md",
@@ -217,7 +217,6 @@
     "Herodotus/movegen/RookMoves cpp.md",
     "Herodotus/movegen/PawnMoves hpp.md",
     "Herodotus/movegen/PawnMoves cpp.md",
-    "Herodotus/movegen/MoveGen cpp.md",
     "Pasted image 20261018204236.png",
     "Pasted image 20261018204230.png",
     "Herodotus/utils",

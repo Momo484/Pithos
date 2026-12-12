@@ -4,8 +4,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "../core/Board.hpp"
-#include "../core/Move.hpp"
+#include "../core/board.hpp"
+#include "../core/move.hpp"
 
 // 1. The Recursive Perft Function
 uint64_t RunPerft(Board& board, int depth, bool is_white_turn) {

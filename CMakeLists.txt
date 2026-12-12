@@ -110,11 +110,11 @@ target_link_libraries(herodotus_test PRIVATE HerodotusCore Catch2::Catch2WithMai
 
 
 # --- 10. Magic number generator (standalone tool) ---
-# Self-contained: compiles MagicBitboards.cpp directly so it builds even while
+# Self-contained: compiles magic_bitboards.cpp directly so it builds even while
 # other parts of the engine are mid-refactor.
 add_executable(generate_magics
     src/engines/herodotus/utils/generate_magics.cpp
-    src/engines/herodotus/utils/MagicBitboards.cpp
+    src/engines/herodotus/utils/magic_bitboards.cpp
 )
 target_include_directories(generate_magics PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/engines/herodotus

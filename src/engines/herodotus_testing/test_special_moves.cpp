@@ -2,8 +2,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "../herodotus/core/HerodotusEngine.hpp"
-#include "../herodotus/types/Move.hpp"
+#include "../herodotus/core/herodotus_engine.hpp"
+#include "../herodotus/types/move.hpp"
 
 namespace {
 

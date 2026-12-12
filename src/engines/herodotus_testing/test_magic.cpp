@@ -3,8 +3,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "../herodotus/types/Bitboard.hpp"
-#include "../herodotus/utils/MagicBitboards.hpp"
+#include "../herodotus/types/bitboard.hpp"
+#include "../herodotus/utils/magic_bitboards.hpp"
 
 namespace {
 
