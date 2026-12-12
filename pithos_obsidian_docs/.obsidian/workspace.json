@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Herodotus/board_evaluation/BoardEvaluation.hpp.md",
+                "file": "Herodotus/Getting Started.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "BoardEvaluation.hpp"
+              "title": "Getting Started"
             }
           }
         ]
@@ -190,8 +190,8 @@
   },
   "active": "3350cd787dfb96b3",
   "lastOpenFiles": [
-    "Herodotus/board_evaluation/BoardEvaluation.cpp.md",
     "Herodotus/board_evaluation/BoardEvaluation.hpp.md",
+    "Herodotus/board_evaluation/BoardEvaluation.cpp.md",
     "Herodotus/movegen/RookMoves hpp.md",
     "Herodotus/movegen/KnightMoves hpp.md",
     "Herodotus/movegen/KnightMoves cpp.md",
