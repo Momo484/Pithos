@@ -8,22 +8,22 @@
 // Core enums and container aliases used across the engine.
 
 enum Piece {
-  PAWN = 0,
-  KNIGHT = 1,
-  BISHOP = 2,
-  ROOK = 3,
-  QUEEN = 4,
-  KING = 5,
-  NUM_PIECES = 6
+  kPawn = 0,
+  kKnight = 1,
+  kBishop = 2,
+  kRook = 3,
+  kQueen = 4,
+  kKing = 5,
+  kNumPieces = 6
 };
 
-enum Color { WHITE = 0, BLACK = 1, NUM_COLORS = 2 };
+enum Color { kWhite = 0, kBlack = 1, kNumColors = 2 };
 
 // One bitboard per piece type.
-using PieceBitboards = std::array<Bitboard, Piece::NUM_PIECES>;
+using PieceBitboards = std::array<Bitboard, Piece::kNumPieces>;
 
 // One set of piece bitboards per colour.
-using PositionBitboards = std::array<PieceBitboards, Color::NUM_COLORS>;
+using PositionBitboards = std::array<PieceBitboards, Color::kNumColors>;
 
 // Square index -> piece type; NUM_PIECES means the square is empty.
-using Mailbox = std::array<Piece, Square::NUM_SQUARES>;
+using Mailbox = std::array<Piece, Square::kNumSquares>;

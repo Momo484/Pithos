@@ -7,13 +7,13 @@
 
 class HerodotusEngine;
 
-namespace BoardEvaluation {
+namespace board_evaluation {
 // Evaluates the current board position (negamax-style, side-to-move perspective).
-double evaluateCurrentPosition(const HerodotusEngine& engine);
-int countDoubledPawns(const HerodotusEngine& engine, Color color);
-int countIsolatedPawns(const HerodotusEngine& engine, Color color);
-int countBlockedPawns(const HerodotusEngine& engine, Color color);
-int pieceSquareEval(const HerodotusEngine& engine, Color color);
+double EvaluateCurrentPosition(const HerodotusEngine& engine);
+int CountDoubledPawns(const HerodotusEngine& engine, Color color);
+int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
+int CountBlockedPawns(const HerodotusEngine& engine, Color color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color);
 // helpers for pieceSquareEval, for the midgame.
-int pieceSquareMGScore(Bitboard pieceBoard, Piece piece, Color color);
-}  // namespace BoardEvaluation
+int PieceSquareMgScore(Bitboard piece_board, Piece piece, Color color);
+}  // namespace board_evaluation

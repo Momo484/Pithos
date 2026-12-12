@@ -3,41 +3,41 @@
 #include "types/Bitboard.hpp"
 #include "utils/BitboardTables.hpp"
 
-namespace MoveGen {
+namespace move_gen {
 
 // Generates every pseudo-legal knight move for `side`. For each knight: look
 // up its attack table, drop friendly squares, then emit the captures (with the
 // piece from `mailbox`) and quiet moves as separate lists.
-void generateKnightMoves(const PositionBitboards& pieces,
+void GenerateKnightMoves(const PositionBitboards& pieces,
                          const Mailbox& mailbox, Bitboard friendly,
                          Bitboard enemy, Color side, std::vector<Move>& out) {
-  Bitboard knightBB = pieces[side][Piece::KNIGHT];
-  while (knightBB) {
-    int index = __builtin_ctzll(knightBB);
+  Bitboard knight_bb = pieces[side][Piece::kKnight];
+  while (knight_bb) {
+    int index = __builtin_ctzll(knight_bb);
     // Every square this knight can attack, straight from the precomputed table.
-    Bitboard attacks = BitboardTables::knightAttacks[index];
+    Bitboard attacks = bitboard_tables::kNightAttacks[index];
     attacks &= ~friendly;
     Bitboard captures = attacks & enemy;
     Bitboard moves = attacks & ~enemy;
-    Square from = Square::fromIndex(index);
+    Square from = Square::FromIndex(index);
     while (captures) {
-      int captureIdx = __builtin_ctzll(captures);
-      Square to = Square::fromIndex(captureIdx);
-      out.push_back({side, Piece::KNIGHT, from, to, mailbox[captureIdx],
+      int capture_idx = __builtin_ctzll(captures);
+      Square to = Square::FromIndex(capture_idx);
+      out.push_back({side, Piece::kKnight, from, to, mailbox[capture_idx],
                      std::nullopt, false, false, false});
 
       captures &= captures - 1;
     }
     while (moves) {
-      int moveIdx = __builtin_ctzll(moves);
-      Square to = Square::fromIndex(moveIdx);
-      out.push_back({side, Piece::KNIGHT, from, to, std::nullopt, std::nullopt,
+      int move_idx = __builtin_ctzll(moves);
+      Square to = Square::FromIndex(move_idx);
+      out.push_back({side, Piece::kKnight, from, to, std::nullopt, std::nullopt,
                      false, false, false});
       moves &= moves - 1;
     }
 
-    knightBB &= knightBB - 1;
+    knight_bb &= knight_bb - 1;
   }
 }
 
-}  // namespace MoveGen
+}  // namespace move_gen

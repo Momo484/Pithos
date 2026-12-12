@@ -8,11 +8,11 @@
 
 namespace {
 
-void setup(HerodotusEngine& e, const std::string& fen) {
+void Setup(HerodotusEngine& e, const std::string& fen) {
   if (fen.empty()) {
-    e.initialise();
+    e.Initialise();
   } else {
-    e.loadFEN(fen);
+    e.LoadFen(fen);
   }
 }
 
@@ -21,46 +21,46 @@ void setup(HerodotusEngine& e, const std::string& fen) {
 TEST_CASE("MoveGen: starting position has 20 legal moves with expected splits",
           "[movegen]") {
   HerodotusEngine engine;
-  setup(engine, "");
+  Setup(engine, "");
 
-  std::vector<Move> moves = engine.generateAllLegalMoves();
+  std::vector<Move> moves = engine.GenerateAllLegalMoves();
   REQUIRE(moves.size() == 20);
 
-  int pawnMoves = 0, knightMoves = 0, bishopMoves = 0, rookMoves = 0,
-      queenMoves = 0, kingMoves = 0;
+  int pawn_moves = 0, knight_moves = 0, bishop_moves = 0, rook_moves = 0,
+      queen_moves = 0, king_moves = 0;
   for (const Move& m : moves) {
     switch (m.piece) {
-      case Piece::PAWN:
-        pawnMoves++;
+      case Piece::kPawn:
+        pawn_moves++;
         break;
-      case Piece::KNIGHT:
-        knightMoves++;
+      case Piece::kKnight:
+        knight_moves++;
         break;
-      case Piece::BISHOP:
-        bishopMoves++;
+      case Piece::kBishop:
+        bishop_moves++;
         break;
-      case Piece::ROOK:
-        rookMoves++;
+      case Piece::kRook:
+        rook_moves++;
         break;
-      case Piece::QUEEN:
-        queenMoves++;
+      case Piece::kQueen:
+        queen_moves++;
         break;
-      case Piece::KING:
-        kingMoves++;
+      case Piece::kKing:
+        king_moves++;
         break;
       default:
         break;
     }
-    REQUIRE_FALSE(m.isCastling);
-    REQUIRE_FALSE(m.isEnPassant);
+    REQUIRE_FALSE(m.is_castling);
+    REQUIRE_FALSE(m.is_en_passant);
   }
 
-  REQUIRE(pawnMoves == 16);
-  REQUIRE(knightMoves == 4);
-  REQUIRE(bishopMoves == 0);
-  REQUIRE(rookMoves == 0);
-  REQUIRE(queenMoves == 0);
-  REQUIRE(kingMoves == 0);
+  REQUIRE(pawn_moves == 16);
+  REQUIRE(knight_moves == 4);
+  REQUIRE(bishop_moves == 0);
+  REQUIRE(rook_moves == 0);
+  REQUIRE(queen_moves == 0);
+  REQUIRE(king_moves == 0);
 }
 
 TEST_CASE("MoveGen: every legal move leaves the mover's king out of check",
@@ -78,24 +78,24 @@ TEST_CASE("MoveGen: every legal move leaves the mover's king out of check",
     INFO("position: " << (fen.empty() ? std::string("start") : fen));
 
     HerodotusEngine engine;
-    setup(engine, fen);
+    Setup(engine, fen);
 
-    std::vector<Move> moves = engine.generateAllLegalMoves();
+    std::vector<Move> moves = engine.GenerateAllLegalMoves();
     REQUIRE_FALSE(moves.empty());
 
     for (const Move& m : moves) {
-      engine.makeMove(m);
+      engine.MakeMove(m);
 
       // Both sides must have exactly one king afterwards.
       REQUIRE(std::__popcount(
-                  engine.getPieceBitboard(Color::WHITE, Piece::KING)) == 1);
+                  engine.piece_bitboard(Color::kWhite, Piece::kKing)) == 1);
       REQUIRE(std::__popcount(
-                  engine.getPieceBitboard(Color::BLACK, Piece::KING)) == 1);
+                  engine.piece_bitboard(Color::kBlack, Piece::kKing)) == 1);
 
       // The mover must not have left their own king in check.
-      REQUIRE_FALSE(MoveGen::isKingChecked(engine, m.color));
+      REQUIRE_FALSE(move_gen::is_king_checked(engine, m.color));
 
-      engine.undoMove();
+      engine.UndoMove();
     }
   }
 }

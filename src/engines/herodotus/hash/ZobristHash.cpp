@@ -9,14 +9,14 @@
 
 // Static member definitions.
 bool ZobristHash::initialised = false;
-std::array<std::array<uint64_t, ZobristHash::NUM_PIECES>,
-           ZobristHash::NUM_SQUARES>
-    ZobristHash::pieceSquareTable;
-uint64_t ZobristHash::whiteToMove;
-std::array<uint64_t, 16> ZobristHash::castlingRights;
-std::array<uint64_t, 8> ZobristHash::enPassantFiles;
+std::array<std::array<uint64_t, ZobristHash::kNumPieces>,
+           ZobristHash::kNumSquares>
+    ZobristHash::piece_square_table;
+uint64_t ZobristHash::white_to_move;
+std::array<uint64_t, 16> ZobristHash::castling_rights;
+std::array<uint64_t, 8> ZobristHash::en_passant_files;
 
-int ZobristHash::getPieceIndex(char symbol) {
+int ZobristHash::piece_index(char symbol) {
   switch (std::tolower(symbol)) {
     case 'p':
       return std::isupper(symbol) ? 0 : 6;
@@ -35,7 +35,7 @@ int ZobristHash::getPieceIndex(char symbol) {
   }
 }
 
-void ZobristHash::initialise() {
+void ZobristHash::Initialise() {
   if (initialised) {
     return;
   }
@@ -44,98 +44,99 @@ void ZobristHash::initialise() {
   // runs.
   std::mt19937_64 rng(0xDEADBEEF);
   std::uniform_int_distribution<uint64_t> dist;
-  std::unordered_set<uint64_t> usedHashes;
+  std::unordered_set<uint64_t> used_hashes;
 
   // Unique random values for every piece on every square (64 x 12 = 768).
   uint64_t hash = dist(rng);
-  for (auto& row : pieceSquareTable) {
+  for (auto& row : piece_square_table) {
     for (auto& val : row) {
-      while (usedHashes.count(hash)) {
+      while (used_hashes.count(hash)) {
         hash = dist(rng);
       }
       val = hash;
-      usedHashes.insert(hash);
+      used_hashes.insert(hash);
     }
   }
 
   // Unique value for the side-to-move indicator.
-  while (usedHashes.count(hash)) {
+  while (used_hashes.count(hash)) {
     hash = dist(rng);
   }
-  whiteToMove = hash;
-  usedHashes.insert(hash);
+  white_to_move = hash;
+  used_hashes.insert(hash);
 
   // Unique values for all 16 castling rights configurations.
-  for (auto& val : castlingRights) {
-    while (usedHashes.count(hash)) {
+  for (auto& val : castling_rights) {
+    while (used_hashes.count(hash)) {
       hash = dist(rng);
     }
     val = hash;
-    usedHashes.insert(hash);
+    used_hashes.insert(hash);
   }
 
   // Unique values for each en passant file.
-  for (auto& val : enPassantFiles) {
-    while (usedHashes.count(hash)) {
+  for (auto& val : en_passant_files) {
+    while (used_hashes.count(hash)) {
       hash = dist(rng);
     }
     val = hash;
 
-    usedHashes.insert(hash);
+    used_hashes.insert(hash);
   }
 
   initialised = true;
 }
 
-uint64_t ZobristHash::getPieceHash(Piece piece, Color pieceColor, Square sq) {
-  int pieceIdx = piece;
-  if (pieceIdx > 5) {
+uint64_t ZobristHash::piece_hash(Piece piece, Color piece_color, Square sq) {
+  int piece_idx = piece;
+  if (piece_idx > 5) {
     return 0;
   }
 
-  if (pieceColor == Color::BLACK) {
+  if (piece_color == Color::kBlack) {
     // Black pieces occupy indices 6-11.
-    pieceIdx += 6;
+    piece_idx += 6;
   }
 
-  int squareIdx = sq.rank * 8 + sq.file;
-  if (squareIdx < 0 || squareIdx >= NUM_SQUARES) {
+  int square_idx = sq.rank * 8 + sq.file;
+  if (square_idx < 0 || square_idx >= kNumSquares) {
     return 0;
   }
 
-  return pieceSquareTable[squareIdx][pieceIdx];
+  return piece_square_table[square_idx][piece_idx];
 }
 
-uint64_t ZobristHash::getCastlingHash(bool whiteKingSide, bool whiteQueenSide,
-                                      bool blackKingSide, bool blackQueenSide) {
+uint64_t ZobristHash::castling_hash(bool white_king_side, bool white_queen_side,
+                                    bool black_king_side,
+                                    bool black_queen_side) {
   // Encode the castling rights as a 4-bit index.
   int idx = 0;
-  if (whiteKingSide) {
+  if (white_king_side) {
     idx |= 0x1;
   }
-  if (whiteQueenSide) {
+  if (white_queen_side) {
     idx |= 0x2;
   }
-  if (blackKingSide) {
+  if (black_king_side) {
     idx |= 0x4;
   }
-  if (blackQueenSide) {
+  if (black_queen_side) {
     idx |= 0x8;
   }
 
-  return castlingRights[idx];
+  return castling_rights[idx];
 }
 
-uint64_t ZobristHash::getEnPassantHash(Square epTarget) {
-  if (epTarget.file < 0 || epTarget.file >= 8) {
+uint64_t ZobristHash::en_passant_hash(Square ep_target) {
+  if (ep_target.file < 0 || ep_target.file >= 8) {
     return 0;
   }
 
-  return enPassantFiles[epTarget.file];
+  return en_passant_files[ep_target.file];
 }
 
-uint64_t ZobristHash::getToMoveHash(Color color) {
+uint64_t ZobristHash::to_move_hash(Color color) {
   // Convention: the hash when it's white's turn, 0 for black's turn. Toggling
   // is done by XORing twice (once to clear, once to set).
-  return color == Color::WHITE ? whiteToMove : 0;
+  return color == Color::kWhite ? white_to_move : 0;
 }

@@ -24,18 +24,18 @@
 // an array, skipping the time taken to slide a ray in each direction from the
 // queen's position.
 
-namespace MagicBitboards {
+namespace magic_bitboards {
 
 // Left shift is positive, right shift is negative.
 enum RayDirection {
-  NORTH = 8,
-  SOUTH = -8,
-  EAST = 1,
-  WEST = -1,
-  NORTH_EAST = 9,
-  NORTH_WEST = 7,
-  SOUTH_EAST = -7,
-  SOUTH_WEST = -9
+  kNorth = 8,
+  kSouth = -8,
+  kEast = 1,
+  kWest = -1,
+  kNorthEast = 9,
+  kNorthWest = 7,
+  kSouthEast = -7,
+  kSouthWest = -9
 };
 
 // Casts a ray from the start square in the direction specified, filling the
@@ -43,28 +43,28 @@ enum RayDirection {
 // parameter: the ray stops when it meets a blocker, including the blocker's
 // square (it is a viable attack target) but not moving beyond it. Called with
 // blockers == 0ULL, it acts as no blockers.
-constexpr Bitboard rayCast(Square start, RayDirection dir, Bitboard blockers) {
+constexpr Bitboard RayCast(Square start, RayDirection dir, Bitboard blockers) {
   Bitboard result = 0ULL;
-  Bitboard curr = start.squareToU64();
+  Bitboard curr = start.SquareToU64();
 
-  Bitboard wrapMask = 0ULL;
-  if (dir == EAST || dir == NORTH_EAST || dir == SOUTH_EAST) {
-    wrapMask = FILE_A;
-  } else if (dir == WEST || dir == NORTH_WEST || dir == SOUTH_WEST) {
-    wrapMask = FILE_H;
+  Bitboard wrap_mask = 0ULL;
+  if (dir == kEast || dir == kNorthEast || dir == kSouthEast) {
+    wrap_mask = kFileA;
+  } else if (dir == kWest || dir == kNorthWest || dir == kSouthWest) {
+    wrap_mask = kFileH;
   }
 
   int d = static_cast<int>(dir);
-  int absDir = d < 0 ? -d : d;
+  int abs_dir = d < 0 ? -d : d;
   // result & blockers is non-zero once a blocker has been hit, at which point
   // the ray stops proceeding.
   while (curr != 0ULL && (result & blockers) == 0ULL) {
     result |= curr;
-    curr = (d > 0) ? (curr << absDir) : (curr >> absDir);
-    curr &= ~wrapMask;
+    curr = (d > 0) ? (curr << abs_dir) : (curr >> abs_dir);
+    curr &= ~wrap_mask;
   }
   // Remove the starting square.
-  result &= ~start.squareToU64();
+  result &= ~start.SquareToU64();
   return result;
 }
 
@@ -72,107 +72,108 @@ constexpr Bitboard rayCast(Square start, RayDirection dir, Bitboard blockers) {
 // radiating from the square, with the terminal (board-edge) square of each ray
 // removed. A blocker on a terminal square cannot change the attack set, so it
 // is excluded; this is what lets the occupancy patterns be compressed.
-constexpr std::array<Bitboard, Square::NUM_SQUARES> generateRookRelevant() {
-  std::array<Bitboard, Square::NUM_SQUARES> rookRelevant{};
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateRookRelevant() {
+  std::array<Bitboard, Square::kNumSquares> rook_relevant{};
 
-  for (int i = 0; i < Square::NUM_SQUARES; i++) {
-    Square start = Square::fromIndex(i);
+  for (int i = 0; i < Square::kNumSquares; i++) {
+    Square start = Square::FromIndex(i);
 
-    Bitboard rays = rayCast(start, NORTH, 0ULL) | rayCast(start, SOUTH, 0ULL) |
-                    rayCast(start, EAST, 0ULL) | rayCast(start, WEST, 0ULL);
+    Bitboard rays = RayCast(start, kNorth, 0ULL) |
+                    RayCast(start, kSouth, 0ULL) | RayCast(start, kEast, 0ULL) |
+                    RayCast(start, kWest, 0ULL);
 
     // The board-edge square each ray ends on (excluded from the mask).
-    Bitboard endpoints = Square{7, start.file}.squareToU64() |
-                         Square{0, start.file}.squareToU64() |
-                         Square{start.rank, 7}.squareToU64() |
-                         Square{start.rank, 0}.squareToU64();
+    Bitboard endpoints = Square{7, start.file}.SquareToU64() |
+                         Square{0, start.file}.SquareToU64() |
+                         Square{start.rank, 7}.SquareToU64() |
+                         Square{start.rank, 0}.SquareToU64();
 
-    rookRelevant[i] = rays & ~endpoints;
+    rook_relevant[i] = rays & ~endpoints;
   }
 
-  return rookRelevant;
+  return rook_relevant;
 }
 
 // This is the actual array used throughout the code, as a result of the
 // generator above.
-constexpr auto rookRelevant = generateRookRelevant();
+constexpr auto kRookRelevant = GenerateRookRelevant();
 
 // The bishop counterpart: diagonal rays with the board ring removed.
-constexpr std::array<Bitboard, Square::NUM_SQUARES> generateBishopRelevant() {
-  std::array<Bitboard, Square::NUM_SQUARES> bishopRelevant{};
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateBishopRelevant() {
+  std::array<Bitboard, Square::kNumSquares> bishop_relevant{};
 
   // unlike with rooks, the ring mask does not kill relevant squares, so this is
   // a simple solution to the edge-square cases.
-  Bitboard ringMask = FILE_A | FILE_H | RANK_1 | RANK_8;
+  Bitboard ring_mask = kFileA | kFileH | kRank1 | kRank8;
 
-  for (int i = 0; i < Square::NUM_SQUARES; i++) {
-    Square start = Square::fromIndex(i);
+  for (int i = 0; i < Square::kNumSquares; i++) {
+    Square start = Square::FromIndex(i);
 
     Bitboard rays =
-        rayCast(start, NORTH_EAST, 0ULL) | rayCast(start, NORTH_WEST, 0ULL) |
-        rayCast(start, SOUTH_EAST, 0ULL) | rayCast(start, SOUTH_WEST, 0ULL);
+        RayCast(start, kNorthEast, 0ULL) | RayCast(start, kNorthWest, 0ULL) |
+        RayCast(start, kSouthEast, 0ULL) | RayCast(start, kSouthWest, 0ULL);
 
-    bishopRelevant[i] = rays & ~ringMask;
+    bishop_relevant[i] = rays & ~ring_mask;
   }
 
-  return bishopRelevant;
+  return bishop_relevant;
 }
 
 // This is the actual array used throughout the code, as a result of the
 // generator above.
-constexpr auto bishopRelevant = generateBishopRelevant();
+constexpr auto kBishopRelevant = GenerateBishopRelevant();
 
 // The generators and arrays below hold the shift required at each square to
 // calculate the final index into the attack tables. They are used later when
 // evaluating (((occupancy & relevant[i]) * magic[i]) >> shift[i]).
-constexpr std::array<int, Square::NUM_SQUARES> generateRookShifts() {
-  std::array<int, Square::NUM_SQUARES> shifts{};
+constexpr std::array<int, Square::kNumSquares> GenerateRookShifts() {
+  std::array<int, Square::kNumSquares> shifts{};
   for (int i = 0; i < 64; i++) {
-    shifts[i] = 64 - std::__popcount(rookRelevant[i]);
+    shifts[i] = 64 - std::__popcount(kRookRelevant[i]);
   }
   return shifts;
 }
 
-constexpr auto rookShifts = generateRookShifts();
+constexpr auto kRookShifts = GenerateRookShifts();
 
-constexpr std::array<int, Square::NUM_SQUARES> generateBishopShifts() {
-  std::array<int, Square::NUM_SQUARES> shifts{};
+constexpr std::array<int, Square::kNumSquares> GenerateBishopShifts() {
+  std::array<int, Square::kNumSquares> shifts{};
   for (int i = 0; i < 64; i++) {
-    shifts[i] = 64 - std::__popcount(bishopRelevant[i]);
+    shifts[i] = 64 - std::__popcount(kBishopRelevant[i]);
   }
   return shifts;
 }
 
-constexpr auto bishopShifts = generateBishopShifts();
+constexpr auto kBishopShifts = GenerateBishopShifts();
 
-constexpr std::size_t ROOK_TABLE_SIZE = 1 << 12;  // 12 = max rook relevant bits
-constexpr std::size_t BISHOP_TABLE_SIZE =
-    1 << 9;  // 9  = max bishop relevant bits
+constexpr std::size_t kRookTableSize = 1 << 12;  // 12 = max rook relevant bits
+constexpr std::size_t kBishopTableSize = 1
+                                         << 9;  // 9  = max bishop relevant bits
 
 // Fills the rook and bishop attack tables. Must run once at startup, before
 // any of the getters below are called.
-void initMagicBitboards();
+void InitMagicBitboards();
 // Rook attacks for `index` given the full `occupancy` (hash -> table lookup).
-Bitboard getRookAttacks(int index, Bitboard occupancy);
+Bitboard rook_attacks(int index, Bitboard occupancy);
 // Bishop attacks for `index` given the full `occupancy` (hash -> table lookup).
-Bitboard getBishopAttacks(int index, Bitboard occupancy);
+Bitboard bishop_attacks(int index, Bitboard occupancy);
 // Rook and bishop attacks OR'd together — a queen's moves are their union.
-Bitboard getQueenAttacks(int index, Bitboard occupancy);
+Bitboard queen_attacks(int index, Bitboard occupancy);
 
 // Here follows prototypes for naive move generation for both bishops and
 // rooks.
-Bitboard generateRookAttacks(Square start, Bitboard blockers);
-Bitboard generateBishopAttacks(Square start, Bitboard blockers);
+Bitboard GenerateRookAttacks(Square start, Bitboard blockers);
+Bitboard GenerateBishopAttacks(Square start, Bitboard blockers);
 
 // These functions find a suitable magic number for each square; separate
 // logic for bishops and rooks.
-uint64_t findRookMagic(Square square);
-uint64_t findBishopMagic(Square square);
+uint64_t FindRookMagic(Square square);
+uint64_t FindBishopMagic(Square square);
 
 // Magic numbers for speed! Cross-check: all magics verified against the
 // naive slider.
 // clang-format off
-constexpr std::array<Bitboard, Square::NUM_SQUARES> ROOK_MAGICS = {
+constexpr std::array<Bitboard, Square::kNumSquares> kRookMagics = {
     0x0080102040008000ULL,     0x3040084010002000ULL,     0x0d00200041011008ULL,     0x0100081000042102ULL,
     0x1001001008402080ULL,     0x4100040002080100ULL,     0x820008042100c200ULL,     0x0200008844010022ULL,
     0x00048000c00084b0ULL,     0x1004404000201000ULL,     0x0080801000200080ULL,     0x0841001004082100ULL,
@@ -191,7 +192,7 @@ constexpr std::array<Bitboard, Square::NUM_SQUARES> ROOK_MAGICS = {
     0x0002002110040802ULL,     0x0001000ea8440001ULL,     0x00020001040800c2ULL,     0x000081024a840222ULL,
 };
 
-constexpr std::array<Bitboard, Square::NUM_SQUARES> BISHOP_MAGICS = {
+constexpr std::array<Bitboard, Square::kNumSquares> kBishopMagics = {
     0x0408203800604082ULL,     0x0904044424002000ULL,     0x411008a204402020ULL,     0x40680a0228400005ULL,
     0x0004104480000010ULL,     0x300c4108400210e0ULL,     0x0001080184600811ULL,     0x1400840401440200ULL,
     0x09000560041c4480ULL,     0x000842042404004aULL,     0x4009842842034000ULL,     0x0020211049000010ULL,
@@ -210,4 +211,4 @@ constexpr std::array<Bitboard, Square::NUM_SQUARES> BISHOP_MAGICS = {
     0x2040300004208200ULL,     0x280038104a101b14ULL,     0x0100c11081010100ULL,     0x004052008200810aULL,
 };
 // clang-format on
-}  // namespace MagicBitboards
+}  // namespace magic_bitboards

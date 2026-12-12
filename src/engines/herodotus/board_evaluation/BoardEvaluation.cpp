@@ -8,119 +8,124 @@
 #include "board_evaluation/PieceSquareTables.hpp"
 #include "core/HerodotusEngine.hpp"
 
-namespace BoardEvaluation {
-double evaluateCurrentPosition(const HerodotusEngine& engine) {
+namespace board_evaluation {
+double EvaluateCurrentPosition(const HerodotusEngine& engine) {
   double evaluation = 0.0;
 
   // To start simple we are going to count piece values.
-  int kingDiff = (std::__popcount(engine.pieces[Color::WHITE][Piece::KING])) -
-                 (std::__popcount(engine.pieces[Color::BLACK][Piece::KING]));
-  int queenDiff = (std::__popcount(engine.pieces[Color::WHITE][Piece::QUEEN])) -
-                  (std::__popcount(engine.pieces[Color::BLACK][Piece::QUEEN]));
-  int rookDiff = (std::__popcount(engine.pieces[Color::WHITE][Piece::ROOK])) -
-                 (std::__popcount(engine.pieces[Color::BLACK][Piece::ROOK]));
-  int bishopDiff =
-      (std::__popcount(engine.pieces[Color::WHITE][Piece::BISHOP])) -
-      (std::__popcount(engine.pieces[Color::BLACK][Piece::BISHOP]));
-  int knightDiff =
-      (std::__popcount(engine.pieces[Color::WHITE][Piece::KNIGHT])) -
-      (std::__popcount(engine.pieces[Color::BLACK][Piece::KNIGHT]));
-  int pawnDiff = (std::__popcount(engine.pieces[Color::WHITE][Piece::PAWN])) -
-                 (std::__popcount(engine.pieces[Color::BLACK][Piece::PAWN]));
+  int king_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kKing])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kKing]));
+  int queen_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kQueen])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kQueen]));
+  int rook_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kRook])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kRook]));
+  int bishop_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kBishop])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kBishop]));
+  int knight_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kKnight])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kKnight]));
+  int pawn_diff =
+      (std::__popcount(engine.pieces_[Color::kWhite][Piece::kPawn])) -
+      (std::__popcount(engine.pieces_[Color::kBlack][Piece::kPawn]));
   // Material values in centipawns (wiki: P=100 N=320 B=330 R=500 Q=900
   // K=20000).
-  evaluation += (20000 * kingDiff) + (900 * queenDiff) + (500 * rookDiff) +
-                (330 * bishopDiff) + (320 * knightDiff) + (100 * pawnDiff);
+  evaluation += (20000 * king_diff) + (900 * queen_diff) + (500 * rook_diff) +
+                (330 * bishop_diff) + (320 * knight_diff) + (100 * pawn_diff);
   // NOTE: # Legal moves <=> mobility, but it is hard to do right now, we do
   // slightly later
 
   // Pawn conditions
-  int doubledPawnDiff = countDoubledPawns(engine, Color::WHITE) -
-                        countDoubledPawns(engine, Color::BLACK);
-  int isolatedPawnDiff = countIsolatedPawns(engine, Color::WHITE) -
-                         countIsolatedPawns(engine, Color::BLACK);
-  int blockedPawnDiff = countBlockedPawns(engine, Color::WHITE) -
-                        countBlockedPawns(engine, Color::BLACK);
+  int doubled_pawn_diff = CountDoubledPawns(engine, Color::kWhite) -
+                          CountDoubledPawns(engine, Color::kBlack);
+  int isolated_pawn_diff = CountIsolatedPawns(engine, Color::kWhite) -
+                           CountIsolatedPawns(engine, Color::kBlack);
+  int blocked_pawn_diff = CountBlockedPawns(engine, Color::kWhite) -
+                          CountBlockedPawns(engine, Color::kBlack);
 
-  evaluation -= 50 * (doubledPawnDiff + isolatedPawnDiff + blockedPawnDiff);
+  evaluation -=
+      50 * (doubled_pawn_diff + isolated_pawn_diff + blocked_pawn_diff);
 
   // pieceSquareEval returns in color perspective, this keeps everything up to
   // the return as minimax (white centric).
-  evaluation += pieceSquareEval(engine, Color::WHITE) -
-                pieceSquareEval(engine, Color::BLACK);
+  evaluation += PieceSquareEval(engine, Color::kWhite) -
+                PieceSquareEval(engine, Color::kBlack);
 
   // Return in the perspective of the active colour.
-  return (engine.gameState.activeColor == Color::WHITE) ? evaluation
-                                                        : -evaluation;
+  return (engine.game_state_.active_color == Color::kWhite) ? evaluation
+                                                            : -evaluation;
 }
 
-int countDoubledPawns(const HerodotusEngine& engine, Color color) {
-  Bitboard pawns = engine.pieces[color][Piece::PAWN];
+int CountDoubledPawns(const HerodotusEngine& engine, Color color) {
+  Bitboard pawns = engine.pieces_[color][Piece::kPawn];
   // For each FILE we count the number of pawns, if greater than 1, then
   // consider it doubled, this counts tripled, but we shall not count it as
   // worse just yet.
-  int doubledPawns = 0;
-  for (int i = 0; i < files.size(); i++) {
-    int n = std::__popcount(pawns & files[i]);
-    doubledPawns += std::max(n - 1, 0);
+  int doubled_pawns = 0;
+  for (int i = 0; i < kFiles.size(); i++) {
+    int n = std::__popcount(pawns & kFiles[i]);
+    doubled_pawns += std::max(n - 1, 0);
   }
-  return doubledPawns;
+  return doubled_pawns;
 }
 
-int countIsolatedPawns(const HerodotusEngine& engine, Color color) {
-  Bitboard pawns = engine.pieces[color][Piece::PAWN];
-  int isolatedPawns = 0;
-  for (int i = 0; i < files.size(); i++) {
-    int pawnsOnFile = std::__popcount(files[i] & pawns);
+int CountIsolatedPawns(const HerodotusEngine& engine, Color color) {
+  Bitboard pawns = engine.pieces_[color][Piece::kPawn];
+  int isolated_pawns = 0;
+  for (int i = 0; i < kFiles.size(); i++) {
+    int pawns_on_file = std::__popcount(kFiles[i] & pawns);
     int west = i - 1;
     int east = i + 1;
-    bool isolatedWest = false;
+    bool isolated_west = false;
     if (west >= 0) {
-      if (!std::__popcount(files[west] & pawns)) {
-        isolatedWest = true;
+      if (!std::__popcount(kFiles[west] & pawns)) {
+        isolated_west = true;
       }
     }
-    bool isolatedEast = false;
+    bool isolated_east = false;
     if (east < 8) {
-      if (!std::__popcount(files[east] & pawns)) {
-        isolatedEast = true;
+      if (!std::__popcount(kFiles[east] & pawns)) {
+        isolated_east = true;
       }
     }
-    isolatedPawns += (isolatedEast && isolatedWest) ? pawnsOnFile : 0;
+    isolated_pawns += (isolated_east && isolated_west) ? pawns_on_file : 0;
   }
-  return isolatedPawns;
+  return isolated_pawns;
 }
 
-int countBlockedPawns(const HerodotusEngine& engine, Color color) {
-  Bitboard pawnsAdvanced = (color == Color::WHITE)
-                               ? engine.pieces[color][Piece::PAWN] << 8
-                               : engine.pieces[color][Piece::PAWN] >> 8;
-  return std::__popcount(pawnsAdvanced & engine.getAllPieces());
+int CountBlockedPawns(const HerodotusEngine& engine, Color color) {
+  Bitboard pawns_advanced = (color == Color::kWhite)
+                                ? engine.pieces_[color][Piece::kPawn] << 8
+                                : engine.pieces_[color][Piece::kPawn] >> 8;
+  return std::__popcount(pawns_advanced & engine.all_pieces());
 }
 
-int pieceSquareEval(const HerodotusEngine& engine, Color color) {
-  int score =
-      pieceSquareMGScore(engine.pieces[color][Piece::PAWN], Piece::PAWN,
-                         color) +
-      pieceSquareMGScore(engine.pieces[color][Piece::KNIGHT], Piece::KNIGHT,
-                         color) +
-      pieceSquareMGScore(engine.pieces[color][Piece::BISHOP], Piece::BISHOP,
-                         color) +
-      pieceSquareMGScore(engine.pieces[color][Piece::ROOK], Piece::ROOK,
-                         color) +
-      pieceSquareMGScore(engine.pieces[color][Piece::QUEEN], Piece::QUEEN,
-                         color) +
-      pieceSquareMGScore(engine.pieces[color][Piece::KING], Piece::KING, color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color) {
+  int score = PieceSquareMgScore(engine.pieces_[color][Piece::kPawn],
+                                 Piece::kPawn, color) +
+              PieceSquareMgScore(engine.pieces_[color][Piece::kKnight],
+                                 Piece::kKnight, color) +
+              PieceSquareMgScore(engine.pieces_[color][Piece::kBishop],
+                                 Piece::kBishop, color) +
+              PieceSquareMgScore(engine.pieces_[color][Piece::kRook],
+                                 Piece::kRook, color) +
+              PieceSquareMgScore(engine.pieces_[color][Piece::kQueen],
+                                 Piece::kQueen, color) +
+              PieceSquareMgScore(engine.pieces_[color][Piece::kKing],
+                                 Piece::kKing, color);
   return score;
 }
 
-int pieceSquareMGScore(Bitboard pieceBoard, Piece piece, Color color) {
+int PieceSquareMgScore(Bitboard piece_board, Piece piece, Color color) {
   int score = 0;
-  while (pieceBoard != 0) {
-    int sqIndex = __builtin_ctzll(pieceBoard);
-    score += PieceSquareTables::mgValue(piece, color, sqIndex);
-    pieceBoard &= pieceBoard - 1;
+  while (piece_board != 0) {
+    int sq_index = __builtin_ctzll(piece_board);
+    score += piece_square_tables::MgValue(piece, color, sq_index);
+    piece_board &= piece_board - 1;
   }
   return score;
 }
-}  // namespace BoardEvaluation
+}  // namespace board_evaluation

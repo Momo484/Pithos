@@ -10,19 +10,19 @@
 // aligned squares, and the attack sets for knights and kings. Everything here
 // is constexpr, so the tables exist with no runtime initialisation cost.
 
-namespace BitboardTables {
+namespace bitboard_tables {
 
 // Generates a 64x64 lookup table where Between[sq1][sq2] has bits set
 // for all squares strictly between two aligned squares on a rank, file,
 // or diagonal. Returns 0 if sq1 and sq2 are not aligned.
-constexpr std::array<std::array<Bitboard, Square::NUM_SQUARES>,
-                     Square::NUM_SQUARES>
-generateBetween() {
-  std::array<std::array<Bitboard, Square::NUM_SQUARES>, Square::NUM_SQUARES>
+constexpr std::array<std::array<Bitboard, Square::kNumSquares>,
+                     Square::kNumSquares>
+GenerateBetween() {
+  std::array<std::array<Bitboard, Square::kNumSquares>, Square::kNumSquares>
       table{};
-  for (int sq1 = 0; sq1 < Square::NUM_SQUARES; ++sq1) {
+  for (int sq1 = 0; sq1 < Square::kNumSquares; ++sq1) {
     int r1 = sq1 >> 3, f1 = sq1 & 7;
-    for (int sq2 = 0; sq2 < Square::NUM_SQUARES; ++sq2) {
+    for (int sq2 = 0; sq2 < Square::kNumSquares; ++sq2) {
       int r2 = sq2 >> 3, f2 = sq2 & 7;
       int dr = r2 - r1, df = f2 - f1;
 
@@ -54,35 +54,35 @@ generateBetween() {
   return table;
 }
 
-inline constexpr auto Between = generateBetween();
+inline constexpr auto kBetween = GenerateBetween();
 
 // The generated table in use throughout the code, as a result of the generator
 // above.
 
 // Convenience wrapper: accepts bitboard masks (single-bit) and returns squares
 // strictly between them. Extracts the square index via ctzll internally.
-inline Bitboard betweenSquares(Bitboard sq1, Bitboard sq2) {
-  return Between[__builtin_ctzll(sq1)][__builtin_ctzll(sq2)];
+inline Bitboard BetweenSquares(Bitboard sq1, Bitboard sq2) {
+  return kBetween[__builtin_ctzll(sq1)][__builtin_ctzll(sq2)];
 }
 
 // Precomputed knight attack table [square_index -> attacked squares bitmask].
-constexpr std::array<Bitboard, Square::NUM_SQUARES> generateKnightAttacks() {
-  std::array<Bitboard, Square::NUM_SQUARES> table{};
-  for (int i = 0; i < Square::NUM_SQUARES; i++) {
-    Bitboard curPos = 1ULL << i;
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateKnightAttacks() {
+  std::array<Bitboard, Square::kNumSquares> table{};
+  for (int i = 0; i < Square::kNumSquares; i++) {
+    Bitboard cur_pos = 1ULL << i;
     Bitboard attacks =
-        ((curPos << 17) & ~(FILE_A)) | ((curPos << 15) & ~(FILE_H)) |
-        ((curPos << 10) & ~(FILE_A | FILE_B)) |
-        ((curPos << 6) & ~(FILE_G | FILE_H)) | ((curPos >> 15) & ~(FILE_A)) |
-        ((curPos >> 17) & ~(FILE_H)) | ((curPos >> 6) & ~(FILE_A | FILE_B)) |
-        ((curPos >> 10) & ~(FILE_G | FILE_H));
+        ((cur_pos << 17) & ~(kFileA)) | ((cur_pos << 15) & ~(kFileH)) |
+        ((cur_pos << 10) & ~(kFileA | kFileB)) |
+        ((cur_pos << 6) & ~(kFileG | kFileH)) | ((cur_pos >> 15) & ~(kFileA)) |
+        ((cur_pos >> 17) & ~(kFileH)) | ((cur_pos >> 6) & ~(kFileA | kFileB)) |
+        ((cur_pos >> 10) & ~(kFileG | kFileH));
     table[i] = attacks;
   }
   return table;
 }
 
 // The generated table in use throughout move generation.
-inline constexpr auto knightAttacks = generateKnightAttacks();
+inline constexpr auto kNightAttacks = GenerateKnightAttacks();
 
 // Precomputed king attack table [square_index -> attacked squares bitmask].
 // Generate all 8 pseudo-legal king moves.
@@ -108,19 +108,19 @@ inline constexpr auto knightAttacks = generateKnightAttacks();
 
 // Then, separate into open squares (empty) and captures (enemy),
 // discarding any squares occupied by friendly pieces.
-constexpr std::array<Bitboard, Square::NUM_SQUARES> generateKingAttacks() {
-  std::array<Bitboard, Square::NUM_SQUARES> table{};
-  for (int i = 0; i < Square::NUM_SQUARES; i++) {
-    Bitboard kingBB = 1ULL << i;
-    table[i] = ((kingBB << 1) & ~FILE_A) | ((kingBB >> 1) & ~FILE_H) |
-               (kingBB << 8) | (kingBB >> 8) | ((kingBB << 7) & ~FILE_H) |
-               ((kingBB << 9) & ~FILE_A) | ((kingBB >> 7) & ~FILE_A) |
-               ((kingBB >> 9) & ~FILE_H);
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateKingAttacks() {
+  std::array<Bitboard, Square::kNumSquares> table{};
+  for (int i = 0; i < Square::kNumSquares; i++) {
+    Bitboard king_bb = 1ULL << i;
+    table[i] = ((king_bb << 1) & ~kFileA) | ((king_bb >> 1) & ~kFileH) |
+               (king_bb << 8) | (king_bb >> 8) | ((king_bb << 7) & ~kFileH) |
+               ((king_bb << 9) & ~kFileA) | ((king_bb >> 7) & ~kFileA) |
+               ((king_bb >> 9) & ~kFileH);
   }
   return table;
 }
 
 // The generated table in use throughout move generation.
-inline constexpr auto kingAttacks = generateKingAttacks();
+inline constexpr auto kIngAttacks = GenerateKingAttacks();
 
-}  // namespace BitboardTables
+}  // namespace bitboard_tables

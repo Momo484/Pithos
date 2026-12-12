@@ -4,46 +4,46 @@
 #include "types/Square.hpp"
 #include "utils/BitboardTables.hpp"
 
-namespace MoveGen {
+namespace move_gen {
 
 // Generates every pseudo-legal king move for `side`: one-square moves and
 // captures from the king attack table, then castling when the rights are set
 // and the path is empty. The engine's validation decides legality.
-void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
+void GenerateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        Bitboard friendly, Bitboard enemy, Bitboard all,
                        Color side, const GameState& state,
                        std::vector<Move>& out) {
-  bool isWhite = side == Color::WHITE;
-  Bitboard kingBB = pieces[side][Piece::KING];
-  int fromSq = __builtin_ctzll(kingBB);
-  Square from = Square::fromIndex(fromSq);
+  bool is_white = side == Color::kWhite;
+  Bitboard king_bb = pieces[side][Piece::kKing];
+  int from_sq = __builtin_ctzll(king_bb);
+  Square from = Square::FromIndex(from_sq);
 
-  Bitboard kingMoves = BitboardTables::kingAttacks[fromSq];
-  Bitboard friendlyShared = kingMoves & friendly;
-  kingMoves ^= friendlyShared;
+  Bitboard king_moves = bitboard_tables::kIngAttacks[from_sq];
+  Bitboard friendly_shared = king_moves & friendly;
+  king_moves ^= friendly_shared;
 
-  Bitboard openMoves = kingMoves & ~enemy;
-  Bitboard captureMoves = kingMoves & enemy;
+  Bitboard open_moves = king_moves & ~enemy;
+  Bitboard capture_moves = king_moves & enemy;
 
   // Let's deal with the quiet moves first.
-  while (openMoves) {
-    int toSq = __builtin_ctzll(openMoves);
-    Square to = Square::fromIndex(toSq);
-    Move openMove = {side,         Piece::KING, from,  to,   std::nullopt,
-                     std::nullopt, false,       false, false};
-    out.push_back(openMove);
-    openMoves &= openMoves - 1;
+  while (open_moves) {
+    int to_sq = __builtin_ctzll(open_moves);
+    Square to = Square::FromIndex(to_sq);
+    Move open_move = {side,         Piece::kKing, from,  to,   std::nullopt,
+                      std::nullopt, false,        false, false};
+    out.push_back(open_move);
+    open_moves &= open_moves - 1;
   }
 
   // Now the capture moves.
-  while (captureMoves) {
-    int toSq = __builtin_ctzll(captureMoves);
-    Square to = Square::fromIndex(toSq);
-    Piece captured = mailbox[toSq];
-    Move captureMove = {side,         Piece::KING, from,  to,   captured,
-                        std::nullopt, false,       false, false};
-    out.push_back(captureMove);
-    captureMoves &= captureMoves - 1;
+  while (capture_moves) {
+    int to_sq = __builtin_ctzll(capture_moves);
+    Square to = Square::FromIndex(to_sq);
+    Piece captured = mailbox[to_sq];
+    Move capture_move = {side,         Piece::kKing, from,  to,   captured,
+                         std::nullopt, false,        false, false};
+    out.push_back(capture_move);
+    capture_moves &= capture_moves - 1;
   }
 
   // Now castling: check that the squares between king and rook are empty for
@@ -51,13 +51,13 @@ void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
   // engine will be responsible for legalising it, and ensuring that the king
   // doesn't move into or through check. Written separately for white and black
   // for now; the two could be combined later.
-  if (isWhite) {
-    if (state.castlingRights & GameState::WHITE_KINGSIDE_CASTLE) {
+  if (is_white) {
+    if (state.castling_rights & GameState::kWhiteKingsideCastle) {
       Bitboard between =
-          BitboardTables::betweenSquares(RANK_1 & FILE_E, RANK_1 & FILE_H);
+          bitboard_tables::BetweenSquares(kRank1 & kFileE, kRank1 & kFileH);
       if ((between & all) == 0) {
         out.push_back({side,
-                       Piece::KING,
+                       Piece::kKing,
                        from,
                        {0, 6},
                        std::nullopt,
@@ -67,12 +67,12 @@ void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        false});
       }
     }
-    if (state.castlingRights & GameState::WHITE_QUEENSIDE_CASTLE) {
+    if (state.castling_rights & GameState::kWhiteQueensideCastle) {
       Bitboard between =
-          BitboardTables::betweenSquares(RANK_1 & FILE_E, RANK_1 & FILE_A);
+          bitboard_tables::BetweenSquares(kRank1 & kFileE, kRank1 & kFileA);
       if ((between & all) == 0) {
         out.push_back({side,
-                       Piece::KING,
+                       Piece::kKing,
                        from,
                        {0, 2},
                        std::nullopt,
@@ -83,12 +83,12 @@ void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
       }
     }
   } else {
-    if (state.castlingRights & GameState::BLACK_KINGSIDE_CASTLE) {
+    if (state.castling_rights & GameState::kBlackKingsideCastle) {
       Bitboard between =
-          BitboardTables::betweenSquares(RANK_8 & FILE_E, RANK_8 & FILE_H);
+          bitboard_tables::BetweenSquares(kRank8 & kFileE, kRank8 & kFileH);
       if ((between & all) == 0) {
         out.push_back({side,
-                       Piece::KING,
+                       Piece::kKing,
                        from,
                        {7, 6},
                        std::nullopt,
@@ -98,12 +98,12 @@ void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        false});
       }
     }
-    if (state.castlingRights & GameState::BLACK_QUEENSIDE_CASTLE) {
+    if (state.castling_rights & GameState::kBlackQueensideCastle) {
       Bitboard between =
-          BitboardTables::betweenSquares(RANK_8 & FILE_E, RANK_8 & FILE_A);
+          bitboard_tables::BetweenSquares(kRank8 & kFileE, kRank8 & kFileA);
       if ((between & all) == 0) {
         out.push_back({side,
-                       Piece::KING,
+                       Piece::kKing,
                        from,
                        {7, 2},
                        std::nullopt,
@@ -115,4 +115,4 @@ void generateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     }
   }
 }
-}  // namespace MoveGen
+}  // namespace move_gen

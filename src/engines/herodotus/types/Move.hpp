@@ -21,12 +21,12 @@ struct Move {
 
   // En passant capture: `to` is the diagonal square; the captured pawn sits
   // behind it at (from.rank, to.file).
-  bool isEnPassant = false;
+  bool is_en_passant = false;
 
   // Castling: `piece` is always KING and the side (kingside/queenside) is
   // recovered from `to`. The rook movement is implicit and applied separately.
-  bool isCastling = false;
+  bool is_castling = false;
 
   // Pawn moved two squares; the engine records the en passant target this creates.
-  bool isPawnDoublePush = false;
+  bool is_pawn_double_push = false;
 };

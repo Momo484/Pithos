@@ -8,11 +8,11 @@
 
 #include "../types/Types.hpp"
 
-namespace PieceSquareTables {
+namespace piece_square_tables {
 
 // White-oriented middlegame piece-square tables, indexed by square index
 // (sq = rank * 8 + file, 0 = a1 ... 63 = h8, rank 0 = rank 1).
-inline constexpr std::array<int, 64> PAWN_MG = {
+inline constexpr std::array<int, 64> kPawnMg = {
     // clang-format off
      0,  0,  0,  0,  0,  0,  0,  0, // rank 1
      5, 10, 10,-20,-20, 10, 10,  5, // rank 2
@@ -25,7 +25,7 @@ inline constexpr std::array<int, 64> PAWN_MG = {
     // clang-format on
 };
 
-inline constexpr std::array<int, 64> KNIGHT_MG = {
+inline constexpr std::array<int, 64> kKnightMg = {
     // clang-format off
     -50,-40,-30,-30,-30,-30,-40,-50, // rank 1
     -40,-20,  0,  5,  5,  0,-20,-40, // rank 2
@@ -38,7 +38,7 @@ inline constexpr std::array<int, 64> KNIGHT_MG = {
     // clang-format on
 };
 
-inline constexpr std::array<int, 64> BISHOP_MG = {
+inline constexpr std::array<int, 64> kBishopMg = {
     // clang-format off
     -20,-10,-10,-10,-10,-10,-10,-20, // rank 1
     -10,  5,  0,  0,  0,  0,  5,-10, // rank 2
@@ -51,7 +51,7 @@ inline constexpr std::array<int, 64> BISHOP_MG = {
     // clang-format on
 };
 
-inline constexpr std::array<int, 64> ROOK_MG = {
+inline constexpr std::array<int, 64> kRookMg = {
     // clang-format off
      0,  0,  0,  5,  5,  0,  0,  0, // rank 1
     -5,  0,  0,  0,  0,  0,  0, -5, // rank 2
@@ -64,7 +64,7 @@ inline constexpr std::array<int, 64> ROOK_MG = {
     // clang-format on
 };
 
-inline constexpr std::array<int, 64> QUEEN_MG = {
+inline constexpr std::array<int, 64> kQueenMg = {
     // clang-format off
     -20,-10,-10, -5, -5,-10,-10,-20, // rank 1
     -10,  0,  5,  0,  0,  0,  0,-10, // rank 2
@@ -77,7 +77,7 @@ inline constexpr std::array<int, 64> QUEEN_MG = {
     // clang-format on
 };
 
-inline constexpr std::array<int, 64> KING_MG = {
+inline constexpr std::array<int, 64> kKingMg = {
     // clang-format off
      20, 30, 10,  0,  0, 10, 30, 20, // rank 1
      20, 20,  0,  0,  0,  0, 20, 20, // rank 2
@@ -91,32 +91,32 @@ inline constexpr std::array<int, 64> KING_MG = {
 };
 
 // Vertically mirror a square index (a1<->a8) for black's perspective.
-inline constexpr int mirrorSquareIndex(int sqIndex) { return sqIndex ^ 56; }
+inline constexpr int MirrorSquareIndex(int sq_index) { return sq_index ^ 56; }
 
 // White-oriented middlegame table for the given piece type.
-inline constexpr const std::array<int, 64>& mgTable(Piece piece) {
+inline constexpr const std::array<int, 64>& MgTable(Piece piece) {
   switch (piece) {
-    case Piece::PAWN:
-      return PAWN_MG;
-    case Piece::KNIGHT:
-      return KNIGHT_MG;
-    case Piece::BISHOP:
-      return BISHOP_MG;
-    case Piece::ROOK:
-      return ROOK_MG;
-    case Piece::QUEEN:
-      return QUEEN_MG;
-    case Piece::KING:
+    case Piece::kPawn:
+      return kPawnMg;
+    case Piece::kKnight:
+      return kKnightMg;
+    case Piece::kBishop:
+      return kBishopMg;
+    case Piece::kRook:
+      return kRookMg;
+    case Piece::kQueen:
+      return kQueenMg;
+    case Piece::kKing:
     default:
-      return KING_MG;
+      return kKingMg;
   }
 }
 
 // Middlegame piece-square value as a color-perspective contribution:
-inline constexpr int mgValue(Piece piece, Color color, int sqIndex) {
-  const int value = mgTable(
-      piece)[(color == Color::WHITE) ? sqIndex : mirrorSquareIndex(sqIndex)];
+inline constexpr int MgValue(Piece piece, Color color, int sq_index) {
+  const int value = MgTable(
+      piece)[(color == Color::kWhite) ? sq_index : MirrorSquareIndex(sq_index)];
   return value;
 }
 
-}  // namespace PieceSquareTables
+}  // namespace piece_square_tables

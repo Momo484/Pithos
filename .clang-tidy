@@ -1,5 +1,5 @@
 Checks: '-*,readability-identifier-naming'
-HeaderFilterRegex: '^.*/src/.*\.(hpp|h)$'
+HeaderFilterRegex: '^.*/src/(backend|engines|frontend)/.*\.(hpp|h)$'
 CheckOptions:
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
