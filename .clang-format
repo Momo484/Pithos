@@ -1,0 +1,21 @@
+BasedOnStyle: Google
+Standard: c++20
+ColumnLimit: 80
+IndentWidth: 2
+AccessModifierOffset: -2
+InsertBraces: true
+ReflowComments: false
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Regroup
+IncludeCategories:
+  # Standard library headers.
+  - Regex: '^<[a-z_]+>$'
+    Priority: 1
+  # Third-party headers (Qt, Catch2, and other angle-bracket includes).
+  - Regex: '^<.*>$'
+    Priority: 2
+  # Project headers.
+  - Regex: '^".*"$'
+    Priority: 3
+SortIncludes: CaseSensitive
