@@ -63,7 +63,7 @@ void HerodotusEngine::clearBoard() {
   }
 }
 
-Bitboard HerodotusEngine::getWhitePieces() {
+Bitboard HerodotusEngine::getWhitePieces() const {
   // Union all white piece bitboards to get occupancy.
   return pieces[Color::WHITE][Piece::PAWN] |
          pieces[Color::WHITE][Piece::BISHOP] |
@@ -72,7 +72,7 @@ Bitboard HerodotusEngine::getWhitePieces() {
          pieces[Color::WHITE][Piece::ROOK] | pieces[Color::WHITE][Piece::QUEEN];
 }
 
-Bitboard HerodotusEngine::getBlackPieces() {
+Bitboard HerodotusEngine::getBlackPieces() const {
   // Union all black piece bitboards to get occupancy.
   return pieces[Color::BLACK][Piece::PAWN] |
          pieces[Color::BLACK][Piece::BISHOP] |
@@ -81,7 +81,7 @@ Bitboard HerodotusEngine::getBlackPieces() {
          pieces[Color::BLACK][Piece::ROOK] | pieces[Color::BLACK][Piece::QUEEN];
 }
 
-Bitboard HerodotusEngine::getAllPieces() {
+Bitboard HerodotusEngine::getAllPieces() const {
   // Union both colours to get total occupancy.
   return getWhitePieces() | getBlackPieces();
 }
@@ -782,7 +782,6 @@ void HerodotusEngine::undoMoveFast(Move move) {
     mailbox[sqIdx(move.from)] = move.piece;
     mailbox[sqIdx(move.to)] = Piece::NUM_PIECES;
   }
-  // we good.
 }
 
 // Generates pseudo-legal moves, then filters out the ones that leave the king

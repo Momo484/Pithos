@@ -27,6 +27,14 @@ bool validateMove(HerodotusEngine &engine, Move move);
 
 } // namespace MoveGen
 
+namespace BoardEvaluation {
+double evaluateCurrentPosition(const HerodotusEngine &engine);
+int countDoubledPawns(const HerodotusEngine &engine, Color color);
+int countIsolatedPawns(const HerodotusEngine &engine, Color color);
+int countBlockedPawns(const HerodotusEngine &engine, Color color);
+int pieceSquareEval(const HerodotusEngine &engine, Color color);
+} // namespace BoardEvaluation
+
 class HerodotusEngine {
 private:
   // ===== Data Members =====
@@ -44,6 +52,7 @@ private:
   // in sync with the bitboards by syncMailbox().
   Mailbox mailbox;
 
+  // === MOVE GEN FRIENDS ===
   // Move generation needs direct access to the bitboards, mailbox and game
   // state, so the free functions in MoveGen are friends.
   friend void MoveGen::generatePseudoLegalMoves(HerodotusEngine &engine,
@@ -55,6 +64,23 @@ private:
 
   friend bool MoveGen::validateMove(HerodotusEngine &engine, Move move);
 
+  // === BOARD EVALUATION FRIENDS ===
+  // Evaluates the current board position, in the negamax format.
+  // There might be the need to specify current turn, but currently it takes it
+  // from board state.
+  friend double
+  BoardEvaluation::evaluateCurrentPosition(const HerodotusEngine &engine);
+  friend int BoardEvaluation::countDoubledPawns(const HerodotusEngine &engine,
+                                                Color color);
+  friend int BoardEvaluation::countIsolatedPawns(const HerodotusEngine &engine,
+                                                 Color color);
+  friend int BoardEvaluation::countBlockedPawns(const HerodotusEngine &engine,
+                                                Color color);
+  friend int BoardEvaluation::pieceSquareEval(const HerodotusEngine &engine,
+                                              Color color);
+
+  // === END FRIENDS ===
+
   // Position hash, updated incrementally on every make/undo move.
   uint64_t zobristHash = 0;
 
@@ -64,9 +90,9 @@ private:
   // ===== Private Methods =====
 
   // Union of the side's piece bitboards.
-  Bitboard getWhitePieces();
-  Bitboard getBlackPieces();
-  Bitboard getAllPieces();
+  Bitboard getWhitePieces() const;
+  Bitboard getBlackPieces() const;
+  Bitboard getAllPieces() const;
 
   // Rebuilds the mailbox from the bitboards; empty squares become NUM_PIECES.
   void syncMailbox();
@@ -103,7 +129,7 @@ public:
   void undoMove(void);
 
   // These two functions are meant to be played one after the other and serves
-  // as lean variations of the two functiosn above without the extreme 
+  // as lean variations of the two functiosn above without the extreme
   // bookeeping that isn't neccesary when the move is immediately unmade.
   void makeMoveFast(Move move);
   void undoMoveFast(Move move);

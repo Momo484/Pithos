@@ -100,3 +100,23 @@ src/engines/herodotus/
 └── utils/       Bitboard tables, magic bitboards
 src/engines/herodotus_testing/   Catch2 tests (perft, movegen, special moves, etc.)
 ```
+From the repo root (/Users/aabhushan/Documents/Projects/Pithos):
+# Configure (first time, or after CMake changes). Downloads Catch2.
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+# Build everything
+cmake --build build -j
+build/ already exists, so if it’s already configured you can skip the first command.
+Build/run just the Herodotus engine + tests (relevant to your changes):
+cmake --build build --target herodotus herodotus_test -j
+
+./build/herodotus          # runs src/engines/herodotus/main.cpp
+./build/herodotus_test     # runs Catch2 tests (src/engines/herodotus_testing)
+Useful Catch2 options:
+./build/herodotus_test --list-tests
+./build/herodotus_test "<test name / pattern>"
+./build/herodotus_test --success    # show passing assertions too
+Notes:
+- This CMakeLists doesn’t register CTest (enable_testing()/add_test()), so run the test executables directly (not ctest).
+- Configure requires Qt6 (find_package(Qt6 REQUIRED COMPONENTS Widgets)). If CMake can’t find Qt6, point it at your Qt install, e.g. cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" (or the equivalent path on your system).
+- If you want a clean reconfigure: rm -rf build && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release.
