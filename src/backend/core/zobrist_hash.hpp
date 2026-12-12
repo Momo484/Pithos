@@ -15,7 +15,7 @@ private:
   static uint64_t en_passant_files[8];
 
   /**
-   * @brief returns the index of the piece int [0, NUM_PIECES).
+   * @brief returns the index of the piece int [0, kNumPieces).
    * Pawn: white -> 0, black -> 6
    * Knight: white -> 1, black -> 7
    * Bishop: white -> 2, black -> 8

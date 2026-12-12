@@ -20,7 +20,7 @@ void GenerateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
   int from_sq = std::countr_zero(king_bb);
   Square from = Square::FromIndex(from_sq);
 
-  Bitboard king_moves = bitboard_tables::kIngAttacks[from_sq];
+  Bitboard king_moves = bitboard_tables::kKingAttacks[from_sq];
   Bitboard friendly_shared = king_moves & friendly;
   king_moves ^= friendly_shared;
 

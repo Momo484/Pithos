@@ -9,7 +9,7 @@
 namespace move_gen {
 
 // Generates every pseudo-legal rook move for `side`. Same shape as
-// generateBishopMoves, just against the rook attack tables (ranks and files)
+// GenerateBishopMoves, just against the rook attack tables (ranks and files)
 // instead of the diagonals.
 void GenerateRookMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        Bitboard friendly, Bitboard enemy, Color side,

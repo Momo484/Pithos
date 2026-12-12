@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <stack>
 #include <string>
 #include <unordered_map>
@@ -46,20 +47,20 @@ private:
   // Whose turn it is, castling rights, move counters and en passant target.
   GameState game_state_;
 
-  // Mementos pushed by makeMove and popped by undoMove, one per ply.
+  // Mementos pushed by MakeMove and popped by UndoMove, one per ply.
   std::stack<BoardMemento> history_;
 
-  // mailbox[sq] = piece on that square, or NUM_PIECES when it is empty. Kept
-  // in sync with the bitboards by syncMailbox().
+  // mailbox[sq] = piece on that square, or kNumPieces when it is empty. Kept
+  // in sync with the bitboards by SyncMailbox().
   Mailbox mailbox_;
 
   // === MOVE GEN FRIENDS ===
   // Move generation needs direct access to the bitboards, mailbox and game
-  // state, so the free functions in MoveGen are friends.
+  // state, so the free functions in move_gen are friends.
   friend void move_gen::GeneratePseudoLegalMoves(HerodotusEngine& engine,
                                                  std::vector<Move>&);
   friend bool move_gen::is_king_checked(HerodotusEngine& engine, Color side);
-  friend std::vector<Move> PseudoToLegalMoves(
+  friend std::vector<Move> move_gen::PseudoToLegalMoves(
       HerodotusEngine& engine, const std::vector<Move> pseudo_legal_moves);
 
   friend bool move_gen::ValidateMove(HerodotusEngine& engine, Move move);
@@ -94,19 +95,19 @@ private:
   Bitboard black_pieces() const;
   Bitboard all_pieces() const;
 
-  // Rebuilds the mailbox from the bitboards; empty squares become NUM_PIECES.
+  // Rebuilds the mailbox from the bitboards; empty squares become kNumPieces.
   void SyncMailbox();
 
   // Computes the hash for the current position from scratch: every piece, plus
-  // castling rights and side to move. Call after the board and gameState are
+  // castling rights and side to move. Call after the board and game_state_ are
   // set up.
   void InitialiseHash();
 
   // Writes the standard starting position into the piece bitboards. Does not
-  // touch gameState; initialise() calls this.
+  // touch game_state_; Initialise() calls this.
   void SetupStartingPosition();
 
-  // Clears every piece bitboard. Does not touch gameState.
+  // Clears every piece bitboard. Does not touch game_state_.
   void ClearBoard();
 
 public:
@@ -121,7 +122,7 @@ public:
   // === MOVES
 
   // Applies `move` to the bitboards, mailbox, game state and hash, pushing a
-  // memento so undoMove() can restore the position.
+  // memento so UndoMove() can restore the position.
   void MakeMove(Move move);
 
   // Restores the position from the most recent memento, including bitboards,
@@ -151,7 +152,7 @@ public:
   // Current position hash.
   uint64_t zobrist_hash() const { return zobrist_hash_; }
 
-  // Piece on each square (NUM_PIECES means empty).
+  // Piece on each square (kNumPieces means empty).
   const Mailbox& mailbox() const { return mailbox_; }
 
   // Bitboard for one piece type and colour.
@@ -160,5 +161,5 @@ public:
   }
 
   // Number of moves currently on the history stack.
-  size_t history_size() const { return history_.size(); }
+  std::size_t history_size() const { return history_.size(); }
 };

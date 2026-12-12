@@ -25,5 +25,5 @@ using PieceBitboards = std::array<Bitboard, Piece::kNumPieces>;
 // One set of piece bitboards per colour.
 using PositionBitboards = std::array<PieceBitboards, Color::kNumColors>;
 
-// Square index -> piece type; NUM_PIECES means the square is empty.
+// Square index -> piece type; kNumPieces means the square is empty.
 using Mailbox = std::array<Piece, Square::kNumSquares>;

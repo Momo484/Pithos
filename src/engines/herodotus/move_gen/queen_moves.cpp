@@ -9,7 +9,7 @@
 namespace move_gen {
 
 // Generates every pseudo-legal queen move for `side`. Same shape as
-// generateRookMoves/generateBishopMoves, using getQueenAttacks which OR's the
+// GenerateRookMoves/GenerateBishopMoves, using queen_attacks which OR's the
 // two slider tables together — a queen's moves are exactly their union.
 void GenerateQueenMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                         Bitboard friendly, Bitboard enemy, Color side,

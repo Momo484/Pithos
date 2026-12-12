@@ -121,6 +121,6 @@ constexpr std::array<Bitboard, Square::kNumSquares> GenerateKingAttacks() {
 }
 
 // The generated table in use throughout move generation.
-inline constexpr auto kIngAttacks = GenerateKingAttacks();
+inline constexpr auto kKingAttacks = GenerateKingAttacks();
 
 }  // namespace bitboard_tables

@@ -251,7 +251,7 @@ void HerodotusEngine::InitialiseHash() {
   board_state_hash_count_.clear();
 }
 
-// Rebuilds the mailbox from the bitboards, setting empty squares to NUM_PIECES.
+// Rebuilds the mailbox from the bitboards, setting empty squares to kNumPieces.
 void HerodotusEngine::SyncMailbox() {
   for (auto& entry : mailbox_) {
     entry = Piece::kNumPieces;

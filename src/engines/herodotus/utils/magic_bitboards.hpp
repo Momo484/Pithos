@@ -7,9 +7,9 @@
 #include "types/square.hpp"
 
 // Magic bitboards: precomputed attack lookup for the sliding pieces (rooks,
-// bishops, queens). For an example of how they are used, see QueenMoves.cpp:
+// bishops, queens). For an example of how they are used, see queen_moves.cpp:
 //
-//   Bitboard attacks = MagicBitboards::getQueenAttacks(index, occupancy);
+//   Bitboard attacks = magic_bitboards::queen_attacks(index, occupancy);
 //
 // `index` is the queen's square and `occupancy` is friendly | enemy — note
 // that it is not necessarily "relevant" (only the blockers inside the piece's
