@@ -28,10 +28,11 @@ bool validateMove(HerodotusEngine &engine, Move move);
 } // namespace MoveGen
 
 namespace BoardEvaluation {
-double evaluateCurrentPosition(HerodotusEngine &engine);
-int countDoubledPawns(HerodotusEngine &engine, Color color);
-int countIsolatedPawns(HerodotusEngine &engine, Color color);
-int countBlockedPawns(HerodotusEngine &engine, Color color);
+double evaluateCurrentPosition(const HerodotusEngine &engine);
+int countDoubledPawns(const HerodotusEngine &engine, Color color);
+int countIsolatedPawns(const HerodotusEngine &engine, Color color);
+int countBlockedPawns(const HerodotusEngine &engine, Color color);
+int pieceSquareEval(const HerodotusEngine &engine, Color color);
 } // namespace BoardEvaluation
 
 class HerodotusEngine {
@@ -68,13 +69,15 @@ private:
   // There might be the need to specify current turn, but currently it takes it
   // from board state.
   friend double
-  BoardEvaluation::evaluateCurrentPosition(HerodotusEngine &engine);
-  friend int BoardEvaluation::countDoubledPawns(HerodotusEngine &engine,
+  BoardEvaluation::evaluateCurrentPosition(const HerodotusEngine &engine);
+  friend int BoardEvaluation::countDoubledPawns(const HerodotusEngine &engine,
                                                 Color color);
-  friend int BoardEvaluation::countIsolatedPawns(HerodotusEngine &engine,
+  friend int BoardEvaluation::countIsolatedPawns(const HerodotusEngine &engine,
                                                  Color color);
-  friend int BoardEvaluation::countBlockedPawns(HerodotusEngine &engine,
+  friend int BoardEvaluation::countBlockedPawns(const HerodotusEngine &engine,
                                                 Color color);
+  friend int BoardEvaluation::pieceSquareEval(const HerodotusEngine &engine,
+                                              Color color);
 
   // === END FRIENDS ===
 
@@ -87,9 +90,9 @@ private:
   // ===== Private Methods =====
 
   // Union of the side's piece bitboards.
-  Bitboard getWhitePieces();
-  Bitboard getBlackPieces();
-  Bitboard getAllPieces();
+  Bitboard getWhitePieces() const;
+  Bitboard getBlackPieces() const;
+  Bitboard getAllPieces() const;
 
   // Rebuilds the mailbox from the bitboards; empty squares become NUM_PIECES.
   void syncMailbox();
