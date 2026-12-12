@@ -11,7 +11,7 @@ public:
   explicit MainWindow(QWidget* parent = nullptr);
 
 private:
-  Game game;
-  BoardWidget* board;
-  SidePanel* panel;
+  Game game_;
+  BoardWidget* board_;
+  SidePanel* panel_;
 };

@@ -4,12 +4,12 @@
 
 class Bishop : public Piece {
 private:
-  static const std::vector<std::pair<int, int>> dirs;
+  static const std::vector<std::pair<int, int>> kDirs;
 
 public:
-  Bishop(bool isWhite);
+  Bishop(bool is_white);
 
   ~Bishop() override;
 
-  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
+  std::vector<Move> legal_moves(const Board& board, Square position) override;
 };

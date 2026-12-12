@@ -6,7 +6,7 @@
 #include <QVBoxLayout>
 
 SidePanel::SidePanel(Game& game, QWidget* parent)
-    : game(game), QWidget(parent) {
+    : game_(game), QWidget(parent) {
   setFixedWidth(180);
 
   QVBoxLayout* layout = new QVBoxLayout(this);
@@ -17,15 +17,15 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   // Title
   QLabel* title = new QLabel("Pithos");
   title->setAlignment(Qt::AlignCenter);
-  QFont titleFont = title->font();
-  titleFont.setPointSize(18);
-  titleFont.setBold(true);
-  title->setFont(titleFont);
+  QFont title_font = title->font();
+  title_font.setPointSize(18);
+  title_font.setBold(true);
+  title->setFont(title_font);
 
   // Status label
-  statusLabel = new QLabel("White to move");
-  statusLabel->setAlignment(Qt::AlignCenter);
-  statusLabel->setWordWrap(true);
+  status_label_ = new QLabel("White to move");
+  status_label_->setAlignment(Qt::AlignCenter);
+  status_label_->setWordWrap(true);
 
   // Divider
   QFrame* divider = new QFrame();
@@ -33,56 +33,56 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   divider->setFrameShadow(QFrame::Sunken);
 
   // Buttons
-  QPushButton* resetBtn = new QPushButton("Reset [R]");
-  QPushButton* undoBtn = new QPushButton("Undo [U]");
-  QPushButton* playEngineWhite = new QPushButton("Play engine as White");
-  QPushButton* playEngineBlack = new QPushButton("Play engine as Black");
-  QPushButton* playHuman = new QPushButton("Human vs. Human");
+  QPushButton* reset_btn = new QPushButton("Reset [R]");
+  QPushButton* undo_btn = new QPushButton("Undo [U]");
+  QPushButton* play_engine_white = new QPushButton("Play engine as White");
+  QPushButton* play_engine_black = new QPushButton("Play engine as Black");
+  QPushButton* play_human = new QPushButton("Human vs. Human");
 
   // Layout
   layout->addWidget(title);
   layout->addSpacing(8);
-  layout->addWidget(statusLabel);
+  layout->addWidget(status_label_);
   layout->addWidget(divider);
   layout->addSpacing(8);
-  layout->addWidget(resetBtn);
-  layout->addWidget(undoBtn);
+  layout->addWidget(reset_btn);
+  layout->addWidget(undo_btn);
   layout->addWidget(divider);
-  layout->addWidget(playHuman);
-  layout->addWidget(playEngineWhite);
-  layout->addWidget(playEngineBlack);
+  layout->addWidget(play_human);
+  layout->addWidget(play_engine_white);
+  layout->addWidget(play_engine_black);
   layout->addStretch();  // pushes everything to the top.
 
-  connect(resetBtn, &QPushButton::clicked, this, &SidePanel::onResetClicked);
-  connect(undoBtn, &QPushButton::clicked, this, &SidePanel::onUndoClicked);
+  connect(reset_btn, &QPushButton::clicked, this, &SidePanel::OnResetClicked);
+  connect(undo_btn, &QPushButton::clicked, this, &SidePanel::OnUndoClicked);
 
   // Connect play engine buttons, once engine is made.
 }
 
-void SidePanel::onResetClicked() {
-  game.reset();
-  emit gameStateChanged();
+void SidePanel::OnResetClicked() {
+  game_.Reset();
+  emit GameStateChanged();
 }
 
-void SidePanel::onUndoClicked() {
-  game.undoMove();
-  emit gameStateChanged();
+void SidePanel::OnUndoClicked() {
+  game_.UndoMove();
+  emit GameStateChanged();
 }
 
-void SidePanel::refresh() {
-  switch (game.getResult()) {
-    case GameResult::Ongoing:
-      statusLabel->setText(game.isWhiteTurn() ? "White to move"
-                                              : "Black to move");
+void SidePanel::Refresh() {
+  switch (game_.result()) {
+    case GameResult::kOngoing:
+      status_label_->setText(game_.is_white_turn() ? "White to move"
+                                                   : "Black to move");
       break;
-    case GameResult::WhiteWins:
-      statusLabel->setText("White Wins!");
+    case GameResult::kWhiteWins:
+      status_label_->setText("White Wins!");
       break;
-    case GameResult::BlackWins:
-      statusLabel->setText("Black Wins!");
+    case GameResult::kBlackWins:
+      status_label_->setText("Black Wins!");
       break;
-    case GameResult::Draw:
-      statusLabel->setText("Draw");
+    case GameResult::kDraw:
+      status_label_->setText("Draw");
       break;
   }
 }

@@ -3,12 +3,12 @@
 
 class King : public Piece {
 private:
-  static const std::vector<std::pair<int, int>> dirs;
+  static const std::vector<std::pair<int, int>> kDirs;
 
 public:
-  King(bool isWhite);
+  King(bool is_white);
 
   ~King() override;
 
-  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
+  std::vector<Move> legal_moves(const Board& board, Square position) override;
 };

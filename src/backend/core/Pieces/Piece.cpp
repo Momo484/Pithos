@@ -5,38 +5,38 @@
 using namespace std;
 
 // Constructor implementation using a C++ "Initializer List"
-Piece::Piece(bool white, char sym) : isWhite(white), symbol(sym) {}
+Piece::Piece(bool white, char sym) : is_white_(white), symbol_(sym) {}
 
 // Destructor implementation
 Piece::~Piece() {}
 
-std::vector<Move> Piece::getSlidingMoves(
+std::vector<Move> Piece::sliding_moves(
     const Board& board, Square position,
     const std::vector<std::pair<int, int>>& dirs) const {
   std::vector<Move> moves;
 
   for (const auto& dir : dirs) {
-    Square moveTo = position;
+    Square move_to = position;
     while (true) {
-      moveTo.x += dir.first;
-      moveTo.y += dir.second;
+      move_to.x += dir.first;
+      move_to.y += dir.second;
 
-      if (!board.onBoard(moveTo)) {
+      if (!board.OnBoard(move_to)) {
         break;
       }
 
-      Piece* target = board.getPieceAt(moveTo);
+      Piece* target = board.piece_at(move_to);
 
-      if (target != nullptr && isWhite == target->getIsWhite()) {
+      if (target != nullptr && is_white_ == target->is_white()) {
         break;
       }
 
       if (target != nullptr) {
-        moves.push_back(Move(position, moveTo, MoveType::Capture, isWhite,
-                             target->getSymbol(), ' '));
+        moves.push_back(Move(position, move_to, MoveType::kCapture, is_white_,
+                             target->symbol(), ' '));
         break;
       } else {
-        moves.push_back(Move(position, moveTo, MoveType::Normal, isWhite));
+        moves.push_back(Move(position, move_to, MoveType::kNormal, is_white_));
       }
     }
   }
@@ -44,6 +44,6 @@ std::vector<Move> Piece::getSlidingMoves(
 }
 
 // Getters
-char Piece::getSymbol() const { return symbol; }
+char Piece::symbol() const { return symbol_; }
 
-bool Piece::getIsWhite() const { return isWhite; }
+bool Piece::is_white() const { return is_white_; }

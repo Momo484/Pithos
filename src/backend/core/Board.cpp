@@ -19,16 +19,16 @@
 
 // -- Helpers
 // --------------------------------------------------------------------------------------
-bool Board::onBoard(Square sq) {
+bool Board::OnBoard(Square sq) {
   return (sq.x >= 0 && sq.x <= 7 && sq.y >= 0 && sq.y <= 7);
 }
 
-Piece* Board::getPieceAt(Square sq) const {
-  if (!onBoard(sq)) {
+Piece* Board::piece_at(Square sq) const {
+  if (!OnBoard(sq)) {
     return nullptr;
   }
 
-  char piece = squares[sq.y][sq.x];
+  char piece = squares_[sq.y][sq.x];
   if (piece == ' ') {
     return nullptr;
   }
@@ -55,156 +55,156 @@ Piece* Board::getPieceAt(Square sq) const {
       break;
   }
 
-  return idx >= 0 ? pieceSingletons[idx].get() : nullptr;
+  return idx >= 0 ? piece_singletons_[idx].get() : nullptr;
 }
 
-void Board::clearEpTarget() { epTarget = {-1, -1}; }
+void Board::ClearEpTarget() { ep_target_ = {-1, -1}; }
 
-void Board::setEpTarget(Square ep) { epTarget = ep; }
+void Board::set_ep_target(Square ep) { ep_target_ = ep; }
 
-void Board::revokeCastlingRights(Square sq) {
+void Board::RevokeCastlingRights(Square sq) {
   if (sq == Square{4, 0}) {
-    castling.whiteKingSide = castling.whiteQueenSide = false;
+    castling_.white_king_side = castling_.white_queen_side = false;
   }
   if (sq == Square{4, 7}) {
-    castling.blackKingSide = castling.blackQueenSide = false;
+    castling_.black_king_side = castling_.black_queen_side = false;
   }
   if (sq == Square{0, 0}) {
-    castling.whiteQueenSide = false;
+    castling_.white_queen_side = false;
   }
   if (sq == Square{7, 0}) {
-    castling.whiteKingSide = false;
+    castling_.white_king_side = false;
   }
   if (sq == Square{0, 7}) {
-    castling.blackQueenSide = false;
+    castling_.black_queen_side = false;
   }
   if (sq == Square{7, 7}) {
-    castling.blackKingSide = false;
+    castling_.black_king_side = false;
   }
 }
 
 // -- Setup
 // ----------------------------------------------------------------------------------------
 Board::Board() {
-  ZobristHash::initialise();
+  ZobristHash::Initialise();
 
   // Initialize singleton piece objects
-  pieceSingletons[0] = std::make_unique<Pawn>(true);
-  pieceSingletons[1] = std::make_unique<Knight>(true);
-  pieceSingletons[2] = std::make_unique<Bishop>(true);
-  pieceSingletons[3] = std::make_unique<Rook>(true);
-  pieceSingletons[4] = std::make_unique<Queen>(true);
-  pieceSingletons[5] = std::make_unique<King>(true);
-  pieceSingletons[6] = std::make_unique<Pawn>(false);
-  pieceSingletons[7] = std::make_unique<Knight>(false);
-  pieceSingletons[8] = std::make_unique<Bishop>(false);
-  pieceSingletons[9] = std::make_unique<Rook>(false);
-  pieceSingletons[10] = std::make_unique<Queen>(false);
-  pieceSingletons[11] = std::make_unique<King>(false);
+  piece_singletons_[0] = std::make_unique<Pawn>(true);
+  piece_singletons_[1] = std::make_unique<Knight>(true);
+  piece_singletons_[2] = std::make_unique<Bishop>(true);
+  piece_singletons_[3] = std::make_unique<Rook>(true);
+  piece_singletons_[4] = std::make_unique<Queen>(true);
+  piece_singletons_[5] = std::make_unique<King>(true);
+  piece_singletons_[6] = std::make_unique<Pawn>(false);
+  piece_singletons_[7] = std::make_unique<Knight>(false);
+  piece_singletons_[8] = std::make_unique<Bishop>(false);
+  piece_singletons_[9] = std::make_unique<Rook>(false);
+  piece_singletons_[10] = std::make_unique<Queen>(false);
+  piece_singletons_[11] = std::make_unique<King>(false);
 
-  setupStartingPosition();
+  SetupStartingPosition();
 }
 
-void Board::setupStartingPosition() {
+void Board::SetupStartingPosition() {
   // Clear the board
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
-      squares[i][j] = ' ';
+      squares_[i][j] = ' ';
     }
   }
-  zobristHash = 0;
+  zobrist_hash_ = 0;
 
   // --- BLACK PIECES (Top of the board) ---
 
   // Rank 8 (y = 7): Major and Minor Pieces
-  squares[7][0] = 'r';
-  squares[7][1] = 'n';
-  squares[7][2] = 'b';
-  squares[7][3] = 'q';
-  squares[7][4] = 'k';
-  squares[7][5] = 'b';
-  squares[7][6] = 'n';
-  squares[7][7] = 'r';
+  squares_[7][0] = 'r';
+  squares_[7][1] = 'n';
+  squares_[7][2] = 'b';
+  squares_[7][3] = 'q';
+  squares_[7][4] = 'k';
+  squares_[7][5] = 'b';
+  squares_[7][6] = 'n';
+  squares_[7][7] = 'r';
 
   // Rank 7 (y = 6): Black Pawns
   for (int i = 0; i < 8; i++) {
-    squares[6][i] = 'p';
+    squares_[6][i] = 'p';
   }
 
-  blackKingPos = {4, 7};
+  black_king_pos_ = {4, 7};
 
   // --- WHITE PIECES (Bottom of the board) ---
 
   // Rank 2 (y = 1): White Pawns
   for (int i = 0; i < 8; i++) {
-    squares[1][i] = 'P';
+    squares_[1][i] = 'P';
   }
 
   // Rank 1 (y = 0): Major and Minor Pieces
-  squares[0][0] = 'R';
-  squares[0][1] = 'N';
-  squares[0][2] = 'B';
-  squares[0][3] = 'Q';
-  squares[0][4] = 'K';
-  squares[0][5] = 'B';
-  squares[0][6] = 'N';
-  squares[0][7] = 'R';
+  squares_[0][0] = 'R';
+  squares_[0][1] = 'N';
+  squares_[0][2] = 'B';
+  squares_[0][3] = 'Q';
+  squares_[0][4] = 'K';
+  squares_[0][5] = 'B';
+  squares_[0][6] = 'N';
+  squares_[0][7] = 'R';
 
-  whiteKingPos = {4, 0};
+  white_king_pos_ = {4, 0};
 
   // Reset the En Passant target since it's the start of the game
-  clearEpTarget();
-  castling = {};
+  ClearEpTarget();
+  castling_ = {};
 
   // we compute our initialse zobristHash here
   for (int y = 0; y < 8; y++) {
     for (int x = 0; x < 8; x++) {
-      if (squares[y][x] != ' ') {
-        zobristHash ^= ZobristHash::getPieceHash(squares[y][x], {x, y});
+      if (squares_[y][x] != ' ') {
+        zobrist_hash_ ^= ZobristHash::piece_hash(squares_[y][x], {x, y});
       }
     }
   }
-  zobristHash ^= ZobristHash::getCastlingHash(
-      castling.whiteKingSide, castling.whiteQueenSide, castling.blackKingSide,
-      castling.blackQueenSide);
-  zobristHash ^= ZobristHash::getToMoveHash(true);  // White to move
+  zobrist_hash_ ^= ZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
+  zobrist_hash_ ^= ZobristHash::to_move_hash(true);  // White to move
 }
 
 // -- Check Detection
 // ------------------------------------------------------------------------------
-const bool Board::isKingChecked(bool isWhite) {
+const bool Board::is_king_checked(bool is_white) {
   // ray cast from the king
   // first we find the king, we could keep a reference, but that seems
   // uneccesary.
 
-  Square kingPos = isWhite ? whiteKingPos : blackKingPos;
+  Square king_pos = is_white ? white_king_pos_ : black_king_pos_;
 
   // Opponent symbols we test against
-  char oppQueen = isWhite ? 'q' : 'Q';
-  char oppRook = isWhite ? 'r' : 'R';
-  char oppBishop = isWhite ? 'b' : 'B';
-  char oppKnight = isWhite ? 'n' : 'N';
-  char oppPawn = isWhite ? 'p' : 'P';
-  char oppKing = isWhite ? 'k' : 'K';  // for adjacent-king adjacency rule
+  char opp_queen = is_white ? 'q' : 'Q';
+  char opp_rook = is_white ? 'r' : 'R';
+  char opp_bishop = is_white ? 'b' : 'B';
+  char opp_knight = is_white ? 'n' : 'N';
+  char opp_pawn = is_white ? 'p' : 'P';
+  char opp_king = is_white ? 'k' : 'K';  // for adjacent-king adjacency rule
 
   // ── Diagonals: bishops / queens ──
   for (auto [dx, dy] : {std::pair{1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) {
-    Square sq = kingPos;
+    Square sq = king_pos;
     while (true) {
       sq.x += dx;
       sq.y += dy;
-      if (!onBoard(sq)) {
+      if (!OnBoard(sq)) {
         break;
       }
-      Piece* p = getPieceAt(sq);
+      Piece* p = piece_at(sq);
       if (!p) {
         continue;
       }
-      if (p->getIsWhite() == isWhite) {
+      if (p->is_white() == is_white) {
         break;  // friendly blocker
       }
-      char s = p->getSymbol();
-      if (s == oppBishop || s == oppQueen) {
+      char s = p->symbol();
+      if (s == opp_bishop || s == opp_queen) {
         return true;
       }
       break;  // any other enemy just blocks
@@ -213,22 +213,22 @@ const bool Board::isKingChecked(bool isWhite) {
 
   // ── Straights: rooks / queens ──
   for (auto [dx, dy] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-    Square sq = kingPos;
+    Square sq = king_pos;
     while (true) {
       sq.x += dx;
       sq.y += dy;
-      if (!onBoard(sq)) {
+      if (!OnBoard(sq)) {
         break;
       }
-      Piece* p = getPieceAt(sq);
+      Piece* p = piece_at(sq);
       if (!p) {
         continue;
       }
-      if (p->getIsWhite() == isWhite) {
+      if (p->is_white() == is_white) {
         break;
       }
-      char s = p->getSymbol();
-      if (s == oppRook || s == oppQueen) {
+      char s = p->symbol();
+      if (s == opp_rook || s == opp_queen) {
         return true;
       }
       break;
@@ -244,26 +244,26 @@ const bool Board::isKingChecked(bool isWhite) {
                         {1, -2},
                         {-1, 2},
                         {-1, -2}}) {
-    Square sq = {kingPos.x + dx, kingPos.y + dy};
-    if (!onBoard(sq)) {
+    Square sq = {king_pos.x + dx, king_pos.y + dy};
+    if (!OnBoard(sq)) {
       continue;
     }
-    Piece* p = getPieceAt(sq);
-    if (p && p->getIsWhite() != isWhite && p->getSymbol() == oppKnight) {
+    Piece* p = piece_at(sq);
+    if (p && p->is_white() != is_white && p->symbol() == opp_knight) {
       return true;
     }
   }
 
   // ── Pawns ──
   // White king is attacked by black pawns coming from above (dy = +1 from king)
-  int pawnDir = isWhite ? 1 : -1;
+  int pawn_dir = is_white ? 1 : -1;
   for (int dx : {-1, 1}) {
-    Square sq = {kingPos.x + dx, kingPos.y + pawnDir};
-    if (!onBoard(sq)) {
+    Square sq = {king_pos.x + dx, king_pos.y + pawn_dir};
+    if (!OnBoard(sq)) {
       continue;
     }
-    Piece* p = getPieceAt(sq);
-    if (p && p->getIsWhite() != isWhite && p->getSymbol() == oppPawn) {
+    Piece* p = piece_at(sq);
+    if (p && p->is_white() != is_white && p->symbol() == opp_pawn) {
       return true;
     }
   }
@@ -277,12 +277,12 @@ const bool Board::isKingChecked(bool isWhite) {
                         {1, -1},
                         {-1, 1},
                         {-1, -1}}) {
-    Square sq = {kingPos.x + dx, kingPos.y + dy};
-    if (!onBoard(sq)) {
+    Square sq = {king_pos.x + dx, king_pos.y + dy};
+    if (!OnBoard(sq)) {
       continue;
     }
-    Piece* p = getPieceAt(sq);
-    if (p && p->getIsWhite() != isWhite && p->getSymbol() == oppKing) {
+    Piece* p = piece_at(sq);
+    if (p && p->is_white() != is_white && p->symbol() == opp_king) {
       return true;
     }
   }
@@ -290,8 +290,8 @@ const bool Board::isKingChecked(bool isWhite) {
   return false;
 }
 
-bool Board::checkThreeFoldRepitition() {
-  for (const auto& [key, count] : boardStateHashCount) {
+bool Board::CheckThreeFoldRepitition() {
+  for (const auto& [key, count] : board_state_hash_count_) {
     if (count >= 3) {
       return true;
     }
@@ -301,386 +301,388 @@ bool Board::checkThreeFoldRepitition() {
 
 // -- Legal move generation
 // ------------------------------------------------------------------------
-bool Board::validateMove(Move move) {
-  if (move.getType() == MoveType::CastleKingSide ||
-      move.getType() == MoveType::CastleQueenSide) {
+bool Board::ValidateMove(Move move) {
+  if (move.type() == MoveType::kCastleKingSide ||
+      move.type() == MoveType::kCastleQueenSide) {
     // essentially check if the king can move one move to the right, then check
     // if it can do the castle but first, the king may not already be in check
-    bool iswhite = move.getIsWhite();
-    if (isKingChecked(iswhite)) {
+    bool iswhite = move.is_white();
+    if (is_king_checked(iswhite)) {
       return false;
     }
-    int fileDir = (move.getType() == MoveType::CastleKingSide) ? 1 : -1;
-    Square kingSquare = iswhite ? whiteKingPos : blackKingPos;
-    Square transitSquare = {kingSquare.x + fileDir, kingSquare.y};
-    Move transitMove(kingSquare, transitSquare, MoveType::Normal, iswhite);
-    makeMove(transitMove);
-    bool transitChecked = isKingChecked(iswhite);
-    undoMove();
-    if (transitChecked) {
+    int file_dir = (move.type() == MoveType::kCastleKingSide) ? 1 : -1;
+    Square king_square = iswhite ? white_king_pos_ : black_king_pos_;
+    Square transit_square = {king_square.x + file_dir, king_square.y};
+    Move transit_move(king_square, transit_square, MoveType::kNormal, iswhite);
+    MakeMove(transit_move);
+    bool transit_checked = is_king_checked(iswhite);
+    UndoMove();
+    if (transit_checked) {
       return false;
     }
   }
   // Do the normal checking
-  makeMove(move);
-  bool legal = !isKingChecked(move.getIsWhite());
-  undoMove();
+  MakeMove(move);
+  bool legal = !is_king_checked(move.is_white());
+  UndoMove();
   return legal;
 }
 
-std::vector<Move> Board::pseudoToLegalMoves(const std::vector<Move> moves) {
-  std::vector<Move> legalMoves;
+std::vector<Move> Board::PseudoToLegalMoves(const std::vector<Move> moves) {
+  std::vector<Move> legal_moves;
   for (Move move : moves) {
-    if (validateMove(move)) {
-      legalMoves.push_back(move);
+    if (ValidateMove(move)) {
+      legal_moves.push_back(move);
     }
   }
-  return legalMoves;
+  return legal_moves;
 }
 
-std::vector<Move> Board::generateAllLegalMoves(bool isWhiteTurn) {
-  std::vector<Move> pseudoLegalMoves;
+std::vector<Move> Board::GenerateAllLegalMoves(bool is_white_turn) {
+  std::vector<Move> pseudo_legal_moves;
   for (int i = 0; i < 8; i++) {
     for (int j = 0; j < 8; j++) {
-      Piece* piece = getPieceAt({j, i});
-      if (piece != nullptr && piece->getIsWhite() == isWhiteTurn) {
-        std::vector<Move> piecePseudoLegal =
-            piece->getLegalMoves(*this, {j, i});
-        pseudoLegalMoves.insert(pseudoLegalMoves.end(),
-                                piecePseudoLegal.begin(),
-                                piecePseudoLegal.end());
+      Piece* piece = piece_at({j, i});
+      if (piece != nullptr && piece->is_white() == is_white_turn) {
+        std::vector<Move> piece_pseudo_legal =
+            piece->legal_moves(*this, {j, i});
+        pseudo_legal_moves.insert(pseudo_legal_moves.end(),
+                                  piece_pseudo_legal.begin(),
+                                  piece_pseudo_legal.end());
       }
     }
   }
-  std::vector<Move> legalMoves = pseudoToLegalMoves(pseudoLegalMoves);
-  return legalMoves;
+  std::vector<Move> legal_moves = PseudoToLegalMoves(pseudo_legal_moves);
+  return legal_moves;
 }
 
 // -- makeMove
 // -------------------------------------------------------------------------------------
-void Board::makeMove(Move move) {
+void Board::MakeMove(Move move) {
   // push the snapshot
-  history.push({move, epTarget, castling, halfMoveClock});
+  history_.push({move, ep_target_, castling_, half_move_clock_});
 
-  Square from = move.getFrom();
-  Square to = move.getTo();
-  char movingPiece = squares[from.y][from.x];
-  char capturedPiece = squares[to.y][to.x];
+  Square from = move.from();
+  Square to = move.to();
+  char moving_piece = squares_[from.y][from.x];
+  char captured_piece = squares_[to.y][to.x];
 
   // removing the current state from the zobrist hash
-  zobristHash ^= ZobristHash::getPieceHash(movingPiece, from);
-  zobristHash ^= ZobristHash::getCastlingHash(
-      castling.whiteKingSide, castling.whiteQueenSide, castling.blackKingSide,
-      castling.blackQueenSide);
-  if (epTarget.x != -1) {
-    zobristHash ^= ZobristHash::getEnPassantHash(epTarget);
+  zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, from);
+  zobrist_hash_ ^= ZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
+  if (ep_target_.x != -1) {
+    zobrist_hash_ ^= ZobristHash::en_passant_hash(ep_target_);
   }
-  zobristHash ^= ZobristHash::getToMoveHash(!move.getIsWhite());  // Toggle turn
+  zobrist_hash_ ^= ZobristHash::to_move_hash(!move.is_white());  // Toggle turn
 
-  epTarget = {-1, -1};
+  ep_target_ = {-1, -1};
 
-  if (!move.getIsWhite()) {
+  if (!move.is_white()) {
     // we increment fullMoveClock on black turns.
-    fullMoveClock++;
+    full_move_clock_++;
   }
 
-  if (std::tolower(movingPiece) == 'k') {
-    if (move.getIsWhite()) {
-      whiteKingPos = to;
+  if (std::tolower(moving_piece) == 'k') {
+    if (move.is_white()) {
+      white_king_pos_ = to;
     } else {
-      blackKingPos = to;
+      black_king_pos_ = to;
     }
   }
 
-  switch (move.getType()) {
-    case MoveType::Normal: {
-      if (std::tolower(movingPiece) == 'p') {
+  switch (move.type()) {
+    case MoveType::kNormal: {
+      if (std::tolower(moving_piece) == 'p') {
         // reset halfMoveClock on pawn move.
-        halfMoveClock = 0;
+        half_move_clock_ = 0;
       }
-      squares[to.y][to.x] = movingPiece;
-      squares[from.y][from.x] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, to);
+      squares_[to.y][to.x] = moving_piece;
+      squares_[from.y][from.x] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, to);
       break;
     }
-    case MoveType::Capture: {
+    case MoveType::kCapture: {
       // removing the captured piece from the hash.
-      char capturedPiece = squares[to.y][to.x];
-      zobristHash ^= ZobristHash::getPieceHash(capturedPiece, to);
-      squares[to.y][to.x] = movingPiece;
-      squares[from.y][from.x] = ' ';
+      char captured_piece = squares_[to.y][to.x];
+      zobrist_hash_ ^= ZobristHash::piece_hash(captured_piece, to);
+      squares_[to.y][to.x] = moving_piece;
+      squares_[from.y][from.x] = ' ';
       // reset halfMoveClock on capture.
-      halfMoveClock = 0;
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, to);
+      half_move_clock_ = 0;
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, to);
       break;
     }
-    case MoveType::DoublePawnPush: {
-      squares[to.y][to.x] = movingPiece;
-      squares[from.y][from.x] = ' ';
-      epTarget = {from.x, (from.y + to.y) / 2};
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, to);
-      zobristHash ^= ZobristHash::getEnPassantHash(epTarget);
+    case MoveType::kDoublePawnPush: {
+      squares_[to.y][to.x] = moving_piece;
+      squares_[from.y][from.x] = ' ';
+      ep_target_ = {from.x, (from.y + to.y) / 2};
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, to);
+      zobrist_hash_ ^= ZobristHash::en_passant_hash(ep_target_);
       break;
     }
-    case MoveType::EnPassant: {
-      char capturedPawn = std::isupper(movingPiece) ? 'p' : 'P';
-      zobristHash ^= ZobristHash::getPieceHash(capturedPawn, {to.x, from.y});
-      squares[to.y][to.x] = movingPiece;
-      squares[from.y][from.x] = ' ';
+    case MoveType::kEnPassant: {
+      char captured_pawn = std::isupper(moving_piece) ? 'p' : 'P';
+      zobrist_hash_ ^= ZobristHash::piece_hash(captured_pawn, {to.x, from.y});
+      squares_[to.y][to.x] = moving_piece;
+      squares_[from.y][from.x] = ' ';
       // Remove the captured pawn — it sits on 'to.x' but at the
       // moving pawn's original rank, not the destination rank
-      squares[from.y][to.x] = ' ';
-      halfMoveClock = 0;
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, to);
+      squares_[from.y][to.x] = ' ';
+      half_move_clock_ = 0;
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, to);
       break;
     }
 
-    case MoveType::CastleKingSide: {
+    case MoveType::kCastleKingSide: {
       int r = from.y;
       // King: e→g
-      squares[r][6] = movingPiece;
-      squares[r][4] = ' ';
+      squares_[r][6] = moving_piece;
+      squares_[r][4] = ' ';
       // Rook: h→f
-      char rook = squares[r][7];
-      squares[r][5] = rook;
-      squares[r][7] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, {6, r});
-      zobristHash ^= ZobristHash::getPieceHash(rook, {5, r});
+      char rook = squares_[r][7];
+      squares_[r][5] = rook;
+      squares_[r][7] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, {6, r});
+      zobrist_hash_ ^= ZobristHash::piece_hash(rook, {5, r});
       break;
     }
 
-    case MoveType::CastleQueenSide: {
+    case MoveType::kCastleQueenSide: {
       int r = from.y;
       // King: e→c
-      squares[r][2] = movingPiece;
-      squares[r][4] = ' ';
+      squares_[r][2] = moving_piece;
+      squares_[r][4] = ' ';
       // Rook: a→d
-      char rook = squares[r][0];
-      squares[r][3] = rook;
-      squares[r][0] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(movingPiece, {2, r});
-      zobristHash ^= ZobristHash::getPieceHash(rook, {3, r});
+      char rook = squares_[r][0];
+      squares_[r][3] = rook;
+      squares_[r][0] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(moving_piece, {2, r});
+      zobrist_hash_ ^= ZobristHash::piece_hash(rook, {3, r});
       break;
     }
 
-    case MoveType::Promotion: {
-      char capturedPiece = squares[to.y][to.x];
-      if (capturedPiece != ' ') {
-        zobristHash ^= ZobristHash::getPieceHash(capturedPiece, to);
+    case MoveType::kPromotion: {
+      char captured_piece = squares_[to.y][to.x];
+      if (captured_piece != ' ') {
+        zobrist_hash_ ^= ZobristHash::piece_hash(captured_piece, to);
       }
-      char promotionPiece = move.getPromotionPiece();
-      squares[to.y][to.x] = promotionPiece;
-      squares[from.y][from.x] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(promotionPiece, to);
-      halfMoveClock = 0;
+      char promotion_piece = move.promotion_piece();
+      squares_[to.y][to.x] = promotion_piece;
+      squares_[from.y][from.x] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(promotion_piece, to);
+      half_move_clock_ = 0;
       break;
     }
   }
 
-  revokeCastlingRights(from);
-  revokeCastlingRights(to);
+  RevokeCastlingRights(from);
+  RevokeCastlingRights(to);
 
-  zobristHash ^= ZobristHash::getCastlingHash(
-      castling.whiteKingSide, castling.whiteQueenSide, castling.blackKingSide,
-      castling.blackQueenSide);
+  zobrist_hash_ ^= ZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
 
-  boardStateHashCount[zobristHash]++;
+  board_state_hash_count_[zobrist_hash_]++;
 }
 
 // -- undoMove
 // -------------------------------------------------------------------------------------
-void Board::undoMove() {
+void Board::UndoMove() {
   assert(!history.empty() && "undoMove called with empty history");
-  BoardMemento memento = std::move(history.top());
-  history.pop();
+  BoardMemento memento = std::move(history_.top());
+  history_.pop();
 
-  boardStateHashCount[zobristHash]--;
+  board_state_hash_count_[zobrist_hash_]--;
 
   const Move& move = memento.move;
-  Square from = move.getFrom();
-  Square to = move.getTo();
+  Square from = move.from();
+  Square to = move.to();
 
   // retoring previous state.
-  epTarget = memento.prevEpTarget;
-  castling = memento.prevCastling;
-  halfMoveClock = memento.halfMoveClock;
+  ep_target_ = memento.prev_ep_target;
+  castling_ = memento.prev_castling;
+  half_move_clock_ = memento.half_move_clock;
 
-  if (!move.getIsWhite()) {
+  if (!move.is_white()) {
     // we decrement our fullMoveClock since we undid a black move
-    fullMoveClock--;
+    full_move_clock_--;
   }
 
   // update the king position
-  char piece = squares[to.y][to.x];
+  char piece = squares_[to.y][to.x];
   if (std::tolower(piece) == 'k') {
-    if (move.getIsWhite()) {
-      whiteKingPos = from;
+    if (move.is_white()) {
+      white_king_pos_ = from;
     } else {
-      blackKingPos = from;
+      black_king_pos_ = from;
     }
   }
 
   // Remove current state from zobrist before restoration
-  zobristHash ^= ZobristHash::getPieceHash(piece, to);
-  zobristHash ^= ZobristHash::getCastlingHash(
-      castling.whiteKingSide, castling.whiteQueenSide, castling.blackKingSide,
-      castling.blackQueenSide);
-  if (epTarget.x != -1) {
-    zobristHash ^= ZobristHash::getEnPassantHash(epTarget);
+  zobrist_hash_ ^= ZobristHash::piece_hash(piece, to);
+  zobrist_hash_ ^= ZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
+  if (ep_target_.x != -1) {
+    zobrist_hash_ ^= ZobristHash::en_passant_hash(ep_target_);
   }
-  zobristHash ^=
-      ZobristHash::getToMoveHash(move.getIsWhite());  // Toggle turn back
+  zobrist_hash_ ^=
+      ZobristHash::to_move_hash(move.is_white());  // Toggle turn back
 
-  switch (move.getType()) {
-    case MoveType::Normal:
-      squares[from.y][from.x] = piece;
-      squares[to.y][to.x] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
+  switch (move.type()) {
+    case MoveType::kNormal:
+      squares_[from.y][from.x] = piece;
+      squares_[to.y][to.x] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
       break;
 
-    case MoveType::Capture: {
-      char capturedPiece = move.getCapturedPieceSymbol();
-      squares[from.y][from.x] = piece;
-      squares[to.y][to.x] = capturedPiece;
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
-      zobristHash ^= ZobristHash::getPieceHash(capturedPiece, to);
-      break;
-    }
-
-    case MoveType::DoublePawnPush:
-      squares[from.y][from.x] = piece;
-      squares[to.y][to.x] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
-      break;
-
-    case MoveType::EnPassant: {
-      char capturedPawn = !move.getIsWhite() ? 'P' : 'p';
-      squares[from.y][from.x] = piece;
-      squares[to.y][to.x] = ' ';
-      squares[from.y][to.x] = capturedPawn;
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
-      zobristHash ^= ZobristHash::getPieceHash(capturedPawn, {to.x, from.y});
+    case MoveType::kCapture: {
+      char captured_piece = move.captured_piece_symbol();
+      squares_[from.y][from.x] = piece;
+      squares_[to.y][to.x] = captured_piece;
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= ZobristHash::piece_hash(captured_piece, to);
       break;
     }
 
-    case MoveType::CastleKingSide: {
+    case MoveType::kDoublePawnPush:
+      squares_[from.y][from.x] = piece;
+      squares_[to.y][to.x] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
+      break;
+
+    case MoveType::kEnPassant: {
+      char captured_pawn = !move.is_white() ? 'P' : 'p';
+      squares_[from.y][from.x] = piece;
+      squares_[to.y][to.x] = ' ';
+      squares_[from.y][to.x] = captured_pawn;
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= ZobristHash::piece_hash(captured_pawn, {to.x, from.y});
+      break;
+    }
+
+    case MoveType::kCastleKingSide: {
       int r = from.y;
-      squares[r][4] = piece;
-      squares[r][6] = ' ';
-      char rook = squares[r][5];
-      squares[r][7] = rook;
-      squares[r][5] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
-      zobristHash ^= ZobristHash::getPieceHash(rook, {7, r});
+      squares_[r][4] = piece;
+      squares_[r][6] = ' ';
+      char rook = squares_[r][5];
+      squares_[r][7] = rook;
+      squares_[r][5] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= ZobristHash::piece_hash(rook, {7, r});
       break;
     }
 
-    case MoveType::CastleQueenSide: {
+    case MoveType::kCastleQueenSide: {
       int r = from.y;
-      squares[r][4] = piece;
-      squares[r][2] = ' ';
-      char rook = squares[r][3];
-      squares[r][0] = rook;
-      squares[r][3] = ' ';
-      zobristHash ^= ZobristHash::getPieceHash(piece, from);
-      zobristHash ^= ZobristHash::getPieceHash(rook, {0, r});
+      squares_[r][4] = piece;
+      squares_[r][2] = ' ';
+      char rook = squares_[r][3];
+      squares_[r][0] = rook;
+      squares_[r][3] = ' ';
+      zobrist_hash_ ^= ZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= ZobristHash::piece_hash(rook, {0, r});
       break;
     }
 
-    case MoveType::Promotion: {
-      char pawnPiece = move.getIsWhite() ? 'P' : 'p';
-      char capturedPiece = move.getCapturedPieceSymbol();
-      squares[from.y][from.x] = pawnPiece;
-      if (capturedPiece != 0) {
-        squares[to.y][to.x] = capturedPiece;
-        zobristHash ^= ZobristHash::getPieceHash(capturedPiece, to);
+    case MoveType::kPromotion: {
+      char pawn_piece = move.is_white() ? 'P' : 'p';
+      char captured_piece = move.captured_piece_symbol();
+      squares_[from.y][from.x] = pawn_piece;
+      if (captured_piece != 0) {
+        squares_[to.y][to.x] = captured_piece;
+        zobrist_hash_ ^= ZobristHash::piece_hash(captured_piece, to);
       } else {
-        squares[to.y][to.x] = ' ';
+        squares_[to.y][to.x] = ' ';
       }
-      zobristHash ^= ZobristHash::getPieceHash(pawnPiece, from);
+      zobrist_hash_ ^= ZobristHash::piece_hash(pawn_piece, from);
       break;
     }
   }
 
   // Restore castling rights in zobrist
-  zobristHash ^= ZobristHash::getCastlingHash(
-      memento.prevCastling.whiteKingSide, memento.prevCastling.whiteQueenSide,
-      memento.prevCastling.blackKingSide, memento.prevCastling.blackQueenSide);
-  if (memento.prevEpTarget.x != -1) {
-    zobristHash ^= ZobristHash::getEnPassantHash(memento.prevEpTarget);
+  zobrist_hash_ ^=
+      ZobristHash::castling_hash(memento.prev_castling.white_king_side,
+                                 memento.prev_castling.white_queen_side,
+                                 memento.prev_castling.black_king_side,
+                                 memento.prev_castling.black_queen_side);
+  if (memento.prev_ep_target.x != -1) {
+    zobrist_hash_ ^= ZobristHash::en_passant_hash(memento.prev_ep_target);
   }
 }
 
 // -- FEN generation
 // -------------------------------------------------------------------------------
-std::string Board::generateFEN() {
-  std::string FEN = "";
+std::string Board::GenerateFen() {
+  std::string fen = "";
 
   // First Field: piece position
   for (int rank = 7; rank >= 0; rank--) {
     int empty = 0;
     for (int file = 0; file < 8; file++) {
-      char current = squares[rank][file];
+      char current = squares_[rank][file];
       if (current == ' ') {
         empty++;
       } else {
         if (empty != 0) {
-          FEN += std::to_string(empty);
+          fen += std::to_string(empty);
           empty = 0;
         }
-        FEN += current;
+        fen += current;
       }
     }
     if (empty != 0) {
-      FEN += std::to_string(empty);
+      fen += std::to_string(empty);
     }
     if (rank != 0) {
-      FEN += '/';
+      fen += '/';
     }
   }
-  FEN += " ";
+  fen += " ";
 
   // Second Field: Active Colours
-  bool whiteTurn = true;
-  if (!history.empty()) {
-    const BoardMemento& memento = history.top();
-    whiteTurn = !memento.move.getIsWhite();
+  bool white_turn = true;
+  if (!history_.empty()) {
+    const BoardMemento& memento = history_.top();
+    white_turn = !memento.move.is_white();
   }
-  FEN += whiteTurn ? "w" : "b";
-  FEN += " ";
+  fen += white_turn ? "w" : "b";
+  fen += " ";
 
   // Third Field: Castling Rights
-  std::string castleStr = "";
-  if (castling.whiteKingSide) {
-    castleStr += 'K';
+  std::string castle_str = "";
+  if (castling_.white_king_side) {
+    castle_str += 'K';
   }
-  if (castling.whiteQueenSide) {
-    castleStr += 'Q';
+  if (castling_.white_queen_side) {
+    castle_str += 'Q';
   }
-  if (castling.blackKingSide) {
-    castleStr += 'k';
+  if (castling_.black_king_side) {
+    castle_str += 'k';
   }
-  if (castling.blackQueenSide) {
-    castleStr += 'q';
+  if (castling_.black_queen_side) {
+    castle_str += 'q';
   }
-  FEN += castleStr.empty() ? "-" : castleStr;
-  FEN += " ";
+  fen += castle_str.empty() ? "-" : castle_str;
+  fen += " ";
 
   // Fourth Field: En Passant
-  if (epTarget.x == -1 || epTarget.y == -1) {
-    FEN += "-";
+  if (ep_target_.x == -1 || ep_target_.y == -1) {
+    fen += "-";
   } else {
-    FEN += static_cast<char>('a' + epTarget.x);
-    FEN += static_cast<char>('1' + epTarget.y);
+    fen += static_cast<char>('a' + ep_target_.x);
+    fen += static_cast<char>('1' + ep_target_.y);
   }
-  FEN += " ";
+  fen += " ";
 
   // Fifth Field: Half Move Clock
-  FEN += std::to_string(halfMoveClock);
-  FEN += " ";
+  fen += std::to_string(half_move_clock_);
+  fen += " ";
 
   // Sixth Field: Full move clock
-  FEN += std::to_string(fullMoveClock);
+  fen += std::to_string(full_move_clock_);
 
-  return FEN;
+  return fen;
 }

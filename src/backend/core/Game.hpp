@@ -4,7 +4,7 @@
 
 #include "Board.hpp"
 
-enum class GameResult { Ongoing, WhiteWins, BlackWins, Draw };
+enum class GameResult { kOngoing, kWhiteWins, kBlackWins, kDraw };
 
 class Game {
 public:
@@ -20,25 +20,25 @@ public:
    * @return false If the move was illegal, improperly formatted, or the game is
    * already over.
    */
-  bool submitMove(const std::string& uci);
-  void undoMove();
+  bool SubmitMove(const std::string& uci);
+  void UndoMove();
 
-  GameResult getResult() const { return result; }
-  bool isWhiteTurn() const { return whiteTurn; }
-  std::string getBoardFen() { return board.generateFEN(); }
-  std::vector<std::string>& getMoveHistory() const;
-  std::unordered_set<Square, SquareHash> getLegalDestinations(Square from);
-  char getSquare(int file, int rank) const;
-  void reset();
+  GameResult result() const { return result_; }
+  bool is_white_turn() const { return white_turn_; }
+  std::string board_fen() { return board_.GenerateFen(); }
+  std::vector<std::string>& move_history() const;
+  std::unordered_set<Square, SquareHash> legal_destinations(Square from);
+  char square(int file, int rank) const;
+  void Reset();
 
 private:
-  Board board;
-  bool whiteTurn = true;
-  GameResult result = GameResult::Ongoing;
+  Board board_;
+  bool white_turn_ = true;
+  GameResult result_ = GameResult::kOngoing;
 
   /**
    * @brief Updates the current game state, by getting information from the
    * board class.
    */
-  void updateResult();
+  void UpdateResult();
 };

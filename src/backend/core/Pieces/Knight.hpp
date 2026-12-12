@@ -5,7 +5,7 @@
 
 class Knight : public Piece {
 private:
-  static const std::vector<std::pair<int, int>> moveOffsets;
+  static const std::vector<std::pair<int, int>> kMoveOffsets;
 
 public:
   Knight(bool white);
@@ -14,5 +14,5 @@ public:
   ~Knight() override;
 
   // pseudo legal move generation.
-  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
+  std::vector<Move> legal_moves(const Board& board, Square position) override;
 };

@@ -6,13 +6,13 @@
 class ZobristHash {
 private:
   static bool initialised;
-  static constexpr int NUM_PIECES = 12;
-  static constexpr int NUM_SQUARES = 64;
+  static constexpr int kNumPieces = 12;
+  static constexpr int kNumSquares = 64;
 
-  static uint64_t pieceSquareTable[NUM_SQUARES][NUM_PIECES];
-  static uint64_t whiteToMove;
-  static uint64_t castlingRights[16];
-  static uint64_t enPassantFiles[8];
+  static uint64_t piece_square_table[kNumSquares][kNumPieces];
+  static uint64_t white_to_move;
+  static uint64_t castling_rights[16];
+  static uint64_t en_passant_files[8];
 
   /**
    * @brief returns the index of the piece int [0, NUM_PIECES).
@@ -23,19 +23,19 @@ private:
    * Queen: white -> 4, black -> 10
    * King: white -> 5, black -> 11
    */
-  static int getPieceIndex(char symbol);
+  static int piece_index(char symbol);
 
 public:
   /**
   * @brief initialises the hash values for each piece, the castling rights 
   * possiblities and enPassant files witha random uint16_t
   */
-  static void initialise();
+  static void Initialise();
 
   // Getters for each of the possible hashes for XOR-ing
-  static uint64_t getPieceHash(char symbol, Square sq);
-  static uint64_t getCastlingHash(bool whiteKingSide, bool whiteQueenSide,
-                                  bool blackKingSide, bool blackQueenSide);
-  static uint64_t getEnPassantHash(Square epTarget);
-  static uint64_t getToMoveHash(bool isWhite);
+  static uint64_t piece_hash(char symbol, Square sq);
+  static uint64_t castling_hash(bool white_king_side, bool white_queen_side,
+                                bool black_king_side, bool black_queen_side);
+  static uint64_t en_passant_hash(Square ep_target);
+  static uint64_t to_move_hash(bool is_white);
 };

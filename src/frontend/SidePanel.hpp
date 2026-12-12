@@ -10,16 +10,16 @@ public:
   explicit SidePanel(Game& game, QWidget* parent = nullptr);
 
   // Called after game state change to update the status label.
-  void refresh();
+  void Refresh();
 
 signals:
-  void gameStateChanged();
+  void GameStateChanged();
 
 private slots:
-  void onResetClicked();
-  void onUndoClicked();
+  void OnResetClicked();
+  void OnUndoClicked();
 
 private:
-  Game& game;
-  QLabel* statusLabel;
+  Game& game_;
+  QLabel* status_label_;
 };

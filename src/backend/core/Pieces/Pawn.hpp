@@ -12,5 +12,5 @@ public:
   ~Pawn() override;
 
   // pseudo legal move generation.
-  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
+  std::vector<Move> legal_moves(const Board& board, Square position) override;
 };

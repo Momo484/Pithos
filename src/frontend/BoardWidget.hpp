@@ -25,10 +25,10 @@ public:
 
 public slots:
   // called by main window when side panel triggers a state change
-  void refresh();
+  void Refresh();
 
 signals:
-  void gameStateChanged();
+  void GameStateChanged();
 
 protected:
   // Qt calls this automatically whenever the widget needs to be redrawn.
@@ -50,15 +50,15 @@ protected:
 private:
   // Helps converts our pixel position on the screen to a board square.
 
-  std::unordered_map<char, QPixmap> piecePixmaps;
-  Game& game;
-  Square selectedSquare = {-1, -1};
-  bool isDragging = false;
-  QPoint dragPos;
+  std::unordered_map<char, QPixmap> piece_pixmaps_;
+  Game& game_;
+  Square selected_square_ = {-1, -1};
+  bool is_dragging_ = false;
+  QPoint drag_pos_;
 
-  int squareSize() const;
-  Square pixelToSquare(QPoint p) const;
-  bool isValidSquare(Square square) const;
-  void handleMove(Square from, Square to);
-  void cancelSelection();
+  int SquareSize() const;
+  Square PixelToSquare(QPoint p) const;
+  bool is_valid_square(Square square) const;
+  void HandleMove(Square from, Square to);
+  void CancelSelection();
 };

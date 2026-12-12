@@ -2,7 +2,7 @@
 #include <vector>
 
 #include "../Board.hpp"
-#include "../Move.hpp"    // Needs this for the getLegalMoves return type
+#include "../Move.hpp"    // Needs this for the legal_moves return type
 #include "../Square.hpp"  // Now Piece knows what a Square is
 
 // Forward declaration: We promise the compiler that 'Board' exists elsewhere.
@@ -12,8 +12,9 @@ class Board;
 
 class Piece {
 protected:
-  bool isWhite;
-  char symbol;  // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white peices.
+  bool is_white_;
+  char
+      symbol_;  // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white peices.
 
   /**
    * @brief Generates the list of sliding moves ray case in the given
@@ -21,8 +22,8 @@ protected:
    * Bishop and Queen Pieces
    * @return A list of pseudo-legal moves in the given directions.
    */
-  std::vector<Move> getSlidingMoves(
-      const Board& board, Square Position,
+  std::vector<Move> sliding_moves(
+      const Board& board, Square position,
       const std::vector<std::pair<int, int>>& dirs) const;
 
 public:
@@ -31,8 +32,8 @@ public:
 
   virtual ~Piece();
 
-  char getSymbol() const;
-  bool getIsWhite() const;
+  char symbol() const;
+  bool is_white() const;
 
   /**
    * @brief Generates a naive list of pseudo-legal moves for the chess piece,
@@ -43,6 +44,6 @@ public:
    * @param position The position of this piece on the board
    * @return A list of pseudo-legal Move objects.
    */
-  virtual std::vector<Move> getLegalMoves(const Board& board,
-                                          Square position) = 0;
+  virtual std::vector<Move> legal_moves(const Board& board,
+                                        Square position) = 0;
 };

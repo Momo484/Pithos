@@ -4,12 +4,12 @@
 #include <random>
 
 bool ZobristHash::initialised = false;
-uint64_t ZobristHash::pieceSquareTable[NUM_SQUARES][NUM_PIECES];
-uint64_t ZobristHash::whiteToMove;
-uint64_t ZobristHash::castlingRights[16];
-uint64_t ZobristHash::enPassantFiles[8];
+uint64_t ZobristHash::piece_square_table[kNumSquares][kNumPieces];
+uint64_t ZobristHash::white_to_move;
+uint64_t ZobristHash::castling_rights[16];
+uint64_t ZobristHash::en_passant_files[8];
 
-int ZobristHash::getPieceIndex(char symbol) {
+int ZobristHash::piece_index(char symbol) {
   switch (std::tolower(symbol)) {
     case 'p':
       return std::isupper(symbol) ? 0 : 6;
@@ -28,7 +28,7 @@ int ZobristHash::getPieceIndex(char symbol) {
   }
 }
 
-void ZobristHash::initialise() {
+void ZobristHash::Initialise() {
   if (initialised) {
     return;
   }
@@ -39,65 +39,66 @@ void ZobristHash::initialise() {
 
   // We give each peice square combination it's own random number for the hash
   // to XOR.
-  for (int sq = 0; sq < NUM_SQUARES; sq++) {
-    for (int pc = 0; pc < NUM_PIECES; pc++) {
-      pieceSquareTable[sq][pc] = dist(rng);
+  for (int sq = 0; sq < kNumSquares; sq++) {
+    for (int pc = 0; pc < kNumPieces; pc++) {
+      piece_square_table[sq][pc] = dist(rng);
     }
   }
 
   // similarly we give the other fields their own random number, that is
   // hopefully unique.
-  whiteToMove = dist(rng);
+  white_to_move = dist(rng);
 
   for (int i = 0; i < 16; i++) {
-    castlingRights[i] = dist(rng);
+    castling_rights[i] = dist(rng);
   }
 
   for (int i = 0; i < 8; i++) {
-    enPassantFiles[i] = dist(rng);
+    en_passant_files[i] = dist(rng);
   }
 
   initialised = true;
 }
 
-uint64_t ZobristHash::getPieceHash(char symbol, Square sq) {
-  int pieceIdx = ZobristHash::getPieceIndex(symbol);
-  if (pieceIdx < 0) {
+uint64_t ZobristHash::piece_hash(char symbol, Square sq) {
+  int piece_idx = ZobristHash::piece_index(symbol);
+  if (piece_idx < 0) {
     return 0;
   }
 
-  int squareIdx = sq.y * 8 + sq.x;
-  if (squareIdx < 0 || squareIdx >= NUM_SQUARES) {
+  int square_idx = sq.y * 8 + sq.x;
+  if (square_idx < 0 || square_idx >= kNumSquares) {
     return 0;
   }
-  return pieceSquareTable[squareIdx][pieceIdx];
+  return piece_square_table[square_idx][piece_idx];
 }
 
-uint64_t ZobristHash::getCastlingHash(bool whiteKingSide, bool whiteQueenSide,
-                                      bool blackKingSide, bool blackQueenSide) {
+uint64_t ZobristHash::castling_hash(bool white_king_side, bool white_queen_side,
+                                    bool black_king_side,
+                                    bool black_queen_side) {
   int idx = 0;
-  if (whiteKingSide) {
+  if (white_king_side) {
     idx |= 0x1;
   }
-  if (whiteQueenSide) {
+  if (white_queen_side) {
     idx |= 0x2;
   }
-  if (blackKingSide) {
+  if (black_king_side) {
     idx |= 0x4;
   }
-  if (blackQueenSide) {
+  if (black_queen_side) {
     idx |= 0x8;
   }
-  return castlingRights[idx];
+  return castling_rights[idx];
 }
 
-uint64_t ZobristHash::getEnPassantHash(Square epTarget) {
-  if (epTarget.x < 0 || epTarget.x >= 8) {
+uint64_t ZobristHash::en_passant_hash(Square ep_target) {
+  if (ep_target.x < 0 || ep_target.x >= 8) {
     return 0;
   }
-  return enPassantFiles[epTarget.x];
+  return en_passant_files[ep_target.x];
 }
 
-uint64_t ZobristHash::getToMoveHash(bool isWhite) {
-  return isWhite ? whiteToMove : 0;
+uint64_t ZobristHash::to_move_hash(bool is_white) {
+  return is_white ? white_to_move : 0;
 }

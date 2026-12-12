@@ -10,9 +10,11 @@ CheckOptions:
   readability-identifier-naming.EnumConstantCase: CamelCase
   readability-identifier-naming.EnumConstantPrefix: 'k'
   readability-identifier-naming.FunctionCase: CamelCase
-  readability-identifier-naming.FunctionIgnoredRegexp: '(^main$|^k[A-Z].*$)'
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(main|is_king_checked)$'
   readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.MethodIgnoredRegexp: '^(all_pieces|bishop_attacks|black_pieces|board_fen|captured_piece_symbol|castling_hash|castling_rights|en_passant_hash|ep_target|from|game_state|history_size|is_king_checked|is_valid|is_valid_square|is_white|is_white_turn|legal_destinations|legal_moves|mailbox|move_history|piece_at|piece_bitboard|piece_hash|piece_index|promotion_piece|queen_attacks|result|rook_attacks|set_ep_target|sliding_moves|square|symbol|to|to_move_hash|type|white_pieces|zobrist_hash)$'
   readability-identifier-naming.VirtualMethodCase: CamelCase
+  readability-identifier-naming.VirtualMethodIgnoredRegexp: '^(legal_moves|keyPressEvent|mouseMoveEvent|mousePressEvent|mouseReleaseEvent|paintEvent|sizeHint)$'
   readability-identifier-naming.PrivateMemberCase: lower_case
   readability-identifier-naming.PrivateMemberSuffix: '_'
   readability-identifier-naming.ProtectedMemberCase: lower_case

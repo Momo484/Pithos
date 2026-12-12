@@ -3,12 +3,12 @@
 
 class Rook : public Piece {
 private:
-  static const std::vector<std::pair<int, int>> dirs;
+  static const std::vector<std::pair<int, int>> kDirs;
 
 public:
-  Rook(bool isWhite);
+  Rook(bool is_white);
 
   ~Rook() override;
 
-  std::vector<Move> getLegalMoves(const Board& board, Square position) override;
+  std::vector<Move> legal_moves(const Board& board, Square position) override;
 };

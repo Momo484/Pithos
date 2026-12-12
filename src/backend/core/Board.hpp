@@ -13,23 +13,23 @@ class Piece;
 
 class Board {
 private:
-  char squares[8][8];
+  char squares_[8][8];
   // we keep static peice objects for logic calls
-  std::unique_ptr<Piece> pieceSingletons[12];
+  std::unique_ptr<Piece> piece_singletons_[12];
 
-  Square epTarget = {-1, -1};
-  CastlingRights castling{};
-  std::stack<BoardMemento> history;
-  Square blackKingPos;
-  Square whiteKingPos;
+  Square ep_target_ = {-1, -1};
+  CastlingRights castling_{};
+  std::stack<BoardMemento> history_;
+  Square black_king_pos_;
+  Square white_king_pos_;
 
-  int halfMoveClock = 0;
-  int fullMoveClock = 1;
+  int half_move_clock_ = 0;
+  int full_move_clock_ = 1;
 
   // new boardStateHashCount, keeps track of previously seen board states with
   // a zobristHash.
-  uint64_t zobristHash = 0;
-  std::unordered_map<uint64_t, int> boardStateHashCount;
+  uint64_t zobrist_hash_ = 0;
+  std::unordered_map<uint64_t, int> board_state_hash_count_;
 
   /**
    * @brief Takes a list of pseudoLegal moves and filters it, by determining
@@ -38,13 +38,13 @@ private:
    * king's status, the move is either legal (unchecked) or filtered out
    * @return A list of legal moves that are playable.
    */
-  std::vector<Move> pseudoToLegalMoves(const std::vector<Move> moves);
+  std::vector<Move> PseudoToLegalMoves(const std::vector<Move> moves);
 
   /**
    * @brief Naivly tries to revoke the castling rights of the piece at the
    * square in question
    */
-  void revokeCastlingRights(Square sq);
+  void RevokeCastlingRights(Square sq);
 
 public:
   Board();
@@ -53,20 +53,20 @@ public:
   /**
    * @brief Clears the board, and places all pieces in their starting position.
    */
-  void setupStartingPosition();
+  void SetupStartingPosition();
 
   /**
    * @brief finds and returns a raw pointer to the piece at the given square.
    * @return A raw pointer to a piece at the square passed in by the parameter.
    */
-  Piece* getPieceAt(Square sq) const;
+  Piece* piece_at(Square sq) const;
 
   /**
    * @brief returns the character of the peice at the particular square on the
    * board
    * @return a character of the piece at square.
    */
-  char getSquare(Square sq) const { return squares[sq.y][sq.x]; };
+  char square(Square sq) const { return squares_[sq.y][sq.x]; };
 
   /**
    * @brief Helper function that determines if a given square is on the chess
@@ -74,10 +74,10 @@ public:
    * @return true if the square is on the board
    * @return false if the square is not on the baord.
    */
-  static bool onBoard(Square sq);
+  static bool OnBoard(Square sq);
 
-  Square getEpTarget() const { return epTarget; };
-  CastlingRights getCastlingRights() const { return castling; }
+  Square ep_target() const { return ep_target_; };
+  CastlingRights castling_rights() const { return castling_; }
 
   /**
    * @brief Checks if any given pseudolegal move is valid, by making the move,
@@ -85,18 +85,18 @@ public:
    * @return true if the move is valid.
    * @return false if the move isn not valid.
    */
-  bool validateMove(Move move);
+  bool ValidateMove(Move move);
   /**
    * @brief Given a move, makes the move on the board, taking into account the
    * type of move it was also saves the previous state of the board in a
    * snapshot, so the move history may be replayed
    */
-  void makeMove(Move move);
+  void MakeMove(Move move);
   /**
    * @brief takes the most recent move in the history stack and undo's it,
    * returning the board and game to it's previous state.
    */
-  void undoMove();
+  void UndoMove();
 
   /**
    * @brief Through a series of spot and raycast checking determines if the
@@ -104,33 +104,33 @@ public:
    * @return True if the king is in check
    * @return False if the king is not in check
    */
-  const bool isKingChecked(bool isWhite);
+  const bool is_king_checked(bool is_white);
   /**
    * @brief For a given player, generates all the legal moves that that player
    * may make, without putting their king in check.
    * @return A list of moves that are legal to make at the current point in the
    * game.
    */
-  std::vector<Move> generateAllLegalMoves(bool isWhiteTurn);
+  std::vector<Move> GenerateAllLegalMoves(bool is_white_turn);
   /**
    * @brief Scans the board state board for any repeated board states, if the
    * count is every >= 3, return true
    * @return True if a board state has been repeated three times
    * @return False if a board state has not been repeated three times.
    */
-  bool checkThreeFoldRepitition();
+  bool CheckThreeFoldRepitition();
 
-  void clearEpTarget();
-  void setEpTarget(Square sq);
+  void ClearEpTarget();
+  void set_ep_target(Square sq);
 
   /**
    * @return The FEN notation string of the given board state, (FULL).
    */
-  std::string generateFEN();
+  std::string GenerateFen();
 
   /**
    * @brief Get the current zobrist hash of the board state
    *
    */
-  uint64_t getZobristHash() const { return zobristHash; }
+  uint64_t zobrist_hash() const { return zobrist_hash_; }
 };

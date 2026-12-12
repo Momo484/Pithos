@@ -4,37 +4,37 @@
 
 Game::Game() {}
 
-void Game::updateResult() {
+void Game::UpdateResult() {
   // here we check what state the game is currently at
   // the board is responsible for determining if is a stalemate, 50 move rule
   // and 3 move rule or a checkmate
 
-  auto legal = board.generateAllLegalMoves(whiteTurn);
-  bool kingInCheck = board.isKingChecked(whiteTurn);
+  auto legal = board_.GenerateAllLegalMoves(white_turn_);
+  bool king_in_check = board_.is_king_checked(white_turn_);
   if (legal.empty()) {
-    if (kingInCheck) {
-      result = whiteTurn ? GameResult::BlackWins : GameResult::WhiteWins;
+    if (king_in_check) {
+      result_ = white_turn_ ? GameResult::kBlackWins : GameResult::kWhiteWins;
       return;
     } else {
       // stale mate situation
-      result = GameResult::Draw;
+      result_ = GameResult::kDraw;
       return;
     }
   }
 
   // we leave the 50 move for later.
-  if (board.checkThreeFoldRepitition()) {
-    result = GameResult::Draw;
+  if (board_.CheckThreeFoldRepitition()) {
+    result_ = GameResult::kDraw;
     return;
   }
 
   // in all other cases for now, game result goes back to ongoing
   // This came to being important, once undo's were allowed.
-  result = GameResult::Ongoing;
+  result_ = GameResult::kOngoing;
 }
 
-bool Game::submitMove(const std::string& uci) {
-  if (result != GameResult::Ongoing) {
+bool Game::SubmitMove(const std::string& uci) {
+  if (result_ != GameResult::kOngoing) {
     return false;
   }
 
@@ -45,14 +45,14 @@ bool Game::submitMove(const std::string& uci) {
 
   // get all of the legal moves for the white pieces
   // this is kinda slow and over built rn, ill fix it later.
-  auto legal = board.generateAllLegalMoves(whiteTurn);
+  auto legal = board_.GenerateAllLegalMoves(white_turn_);
 
   // Find any move that matches the start and end square, this should be unique,
   // as the start square is unique, it also has to match the promotion tho if
   // the uci is a promotion asking move.
   auto it = std::find_if(legal.begin(), legal.end(), [&](const Move& m) {
-    return m.getFrom() == from && m.getTo() == to &&
-           (promo == 0 || m.getPromotionPiece() == promo);
+    return m.from() == from && m.to() == to &&
+           (promo == 0 || m.promotion_piece() == promo);
   });
 
   // if that move has not been found then we return false.
@@ -60,35 +60,35 @@ bool Game::submitMove(const std::string& uci) {
     return false;
   }
   // otherwise we make the move. it is guarenteed to be legal.
-  board.makeMove(*it);
-  whiteTurn = !whiteTurn;
-  updateResult();
+  board_.MakeMove(*it);
+  white_turn_ = !white_turn_;
+  UpdateResult();
   return true;
 }
 
-void Game::undoMove() {
-  whiteTurn = !whiteTurn;
-  board.undoMove();
-  updateResult();
+void Game::UndoMove() {
+  white_turn_ = !white_turn_;
+  board_.UndoMove();
+  UpdateResult();
 }
 
-std::unordered_set<Square, SquareHash> Game::getLegalDestinations(Square from) {
-  const auto legal = board.generateAllLegalMoves(whiteTurn);
+std::unordered_set<Square, SquareHash> Game::legal_destinations(Square from) {
+  const auto legal = board_.GenerateAllLegalMoves(white_turn_);
   std::unordered_set<Square, SquareHash> destinations;
   for (const Move& m : legal) {
-    if (m.getFrom() == from) {
-      destinations.insert(m.getTo());
+    if (m.from() == from) {
+      destinations.insert(m.to());
     }
   }
   return destinations;
 }
 
-char Game::getSquare(int file, int rank) const {
-  return board.getSquare({file, rank});
+char Game::square(int file, int rank) const {
+  return board_.square({file, rank});
 }
 
-void Game::reset() {
-  board.setupStartingPosition();
-  whiteTurn = true;
-  result = GameResult::Ongoing;
+void Game::Reset() {
+  board_.SetupStartingPosition();
+  white_turn_ = true;
+  result_ = GameResult::kOngoing;
 }

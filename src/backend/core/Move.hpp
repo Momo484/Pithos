@@ -2,34 +2,34 @@
 #include "Square.hpp"
 
 enum class MoveType {
-  Normal,
-  Capture,
-  DoublePawnPush,
-  EnPassant,
-  CastleKingSide,
-  CastleQueenSide,
+  kNormal,
+  kCapture,
+  kDoublePawnPush,
+  kEnPassant,
+  kCastleKingSide,
+  kCastleQueenSide,
   // promotion deals with promotionCaptures
-  Promotion,
+  kPromotion,
 };
 
 class Move {
 private:
-  Square from;
-  Square to;
-  MoveType type;
-  char capturedPieceSymbol = 0;
-  char promotionPiece = 'q';  // only used for Promotion
-  bool isWhite;
+  Square from_;
+  Square to_;
+  MoveType type_;
+  char captured_piece_symbol_ = 0;
+  char promotion_piece_ = 'q';  // only used for Promotion
+  bool is_white_;
 
 public:
-  Move(Square from, Square to, MoveType type, bool isWhite);
-  Move(Square from, Square to, MoveType type, bool isWhite,
-       char capturedPieceSymbol, char promotionPiece);
+  Move(Square from, Square to, MoveType type, bool is_white);
+  Move(Square from, Square to, MoveType type, bool is_white,
+       char captured_piece_symbol, char promotion_piece);
 
-  Square getFrom() const;
-  Square getTo() const;
-  bool getIsWhite() const;
-  MoveType getType() const;
-  char getCapturedPieceSymbol() const;
-  char getPromotionPiece() const;
+  Square from() const;
+  Square to() const;
+  bool is_white() const;
+  MoveType type() const;
+  char captured_piece_symbol() const;
+  char promotion_piece() const;
 };
