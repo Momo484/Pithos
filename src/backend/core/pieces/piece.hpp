@@ -1,11 +1,13 @@
 #pragma once
+#include <span>
+#include <utility>
 #include <vector>
 
 #include "../board.hpp"
 #include "../move.hpp"    // Needs this for the legal_moves return type
 #include "../square.hpp"  // Now Piece knows what a Square is
 
-// Forward declaration: We promise the compiler that 'Board' exists elsewhere.
+// Forward declaration: we promise the compiler that 'Board' exists elsewhere.
 // This prevents circular dependency errors when Piece and Board look at each
 // other.
 class Board;
@@ -14,7 +16,7 @@ class Piece {
 protected:
   bool is_white_;
   char
-      symbol_;  // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white peices.
+      symbol_;  // e.g., 'P' for Pawn, 'R' for Rook, uppercase for white pieces.
 
   /**
    * @brief Generates the list of sliding moves ray case in the given
@@ -24,7 +26,7 @@ protected:
    */
   std::vector<Move> sliding_moves(
       const Board& board, Square position,
-      const std::vector<std::pair<int, int>>& dirs) const;
+      std::span<const std::pair<int, int>> dirs) const;
 
 public:
   // Constructor
@@ -37,7 +39,7 @@ public:
 
   /**
    * @brief Generates a naive list of pseudo-legal moves for the chess piece,
-   * the list of moves generated ensure that the peice moves in a legal movement
+   * the list of moves generated ensure that the piece moves in a legal movement
    * pattern, and does not traverse over other pieces for ray cast movement
    * pieces, however they do not consider if the move put their King in Check,
    * making them pseudo-legal.

@@ -2,16 +2,14 @@
 
 #include <cstddef>
 
-using namespace std;
-
 Pawn::Pawn(bool white) : Piece(white, (white ? 'P' : 'p')) {}
 
 Pawn::~Pawn() {
   // Destructor
 }
 
-vector<Move> Pawn::legal_moves(const Board& board, Square position) {
-  vector<Move> moves;
+std::vector<Move> Pawn::legal_moves(const Board& board, Square position) {
+  std::vector<Move> moves;
 
   // 1. Setup our multipliers and ranks based on color
   int dir = is_white_ ? 1 : -1;

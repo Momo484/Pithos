@@ -1,5 +1,6 @@
 #include "utils/magic_bitboards.hpp"
 
+#include <bit>
 #include <cstdint>
 #include <limits>
 #include <random>
@@ -48,7 +49,7 @@ namespace {
 uint64_t FindMagic(Square square, Bitboard mask,
                    Bitboard (*generate_attacks)(Square, Bitboard),
                    std::mt19937_64& gen) {
-  const int bits = std::__popcount(mask);
+  const int bits = std::popcount(mask);
   const int shift = 64 - bits;
   const std::size_t n = std::size_t(1) << bits;
 
@@ -79,11 +80,11 @@ uint64_t FindMagic(Square square, Bitboard mask,
     ++stamp;
     uint64_t magic_candidate = dis(gen) & dis(gen) & dis(gen);
     // Sparse candidates with enough high bits are far likelier to succeed.
-    if (std::__popcount((mask * magic_candidate) & 0xFF00000000000000) < 6) {
+    if (std::popcount((mask * magic_candidate) & 0xFF00000000000000) < 6) {
       continue;
     }
     bool valid_candidate = true;
-    for (std::size_t i = 0; i < n; i++) {
+    for (std::size_t i = 0; i < n; ++i) {
       unsigned idx = (subsets[i] * magic_candidate) >> shift;
       if (epoch[idx] != stamp) {
         epoch[idx] = stamp;
@@ -120,7 +121,7 @@ uint64_t FindBishopMagic(Square square) {
 // magic number maps it to.
 void InitMagicBitboards() {
   // Fill the rook attack table.
-  for (int sq = 0; sq < 64; sq++) {
+  for (int sq = 0; sq < 64; ++sq) {
     uint64_t magic = kRookMagics[sq];
     Bitboard relevant = kRookRelevant[sq];
     int shift = kRookShifts[sq];
@@ -133,7 +134,7 @@ void InitMagicBitboards() {
     } while (occ != 0);
   }
   // Fill the bishop attack table.
-  for (int sq = 0; sq < 64; sq++) {
+  for (int sq = 0; sq < 64; ++sq) {
     uint64_t magic = kBishopMagics[sq];
     Bitboard relevant = kBishopRelevant[sq];
     int shift = kBishopShifts[sq];

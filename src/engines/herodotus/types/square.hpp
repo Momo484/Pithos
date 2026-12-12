@@ -1,5 +1,5 @@
 #pragma once
-
+#include <bit>
 #include <cstdint>
 #include <functional>
 
@@ -11,9 +11,7 @@ struct Square {
   std::uint8_t rank;
   std::uint8_t file;
 
-  constexpr bool is_valid() const {
-    return rank >= 0 && rank < 8 && file >= 0 && file < 8;
-  }
+  constexpr bool is_valid() const { return rank < 8 && file < 8; }
 
   constexpr bool operator==(const Square& other) const {
     return (this->rank == other.rank && this->file == other.file);
@@ -47,10 +45,10 @@ struct Square {
 
   // Square of the lowest set bit (undefined for an empty bitboard).
   static constexpr Square FromIndex(Bitboard bitboard) {
-    return Square::FromIndex(__builtin_ctzll(bitboard));
+    return Square::FromIndex(std::countr_zero(bitboard));
   }
 
-  const static int kNumSquares = 64;
+  static constexpr int kNumSquares = 64;
 };
 
 // Hash functor so Square can be used in unordered containers.

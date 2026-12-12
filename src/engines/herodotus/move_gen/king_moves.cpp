@@ -1,5 +1,7 @@
 #include "move_gen/king_moves.hpp"
 
+#include <bit>
+
 #include "types/bitboard.hpp"
 #include "types/square.hpp"
 #include "utils/bitboard_tables.hpp"
@@ -15,7 +17,7 @@ void GenerateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
                        std::vector<Move>& out) {
   bool is_white = side == Color::kWhite;
   Bitboard king_bb = pieces[side][Piece::kKing];
-  int from_sq = __builtin_ctzll(king_bb);
+  int from_sq = std::countr_zero(king_bb);
   Square from = Square::FromIndex(from_sq);
 
   Bitboard king_moves = bitboard_tables::kIngAttacks[from_sq];
@@ -27,7 +29,7 @@ void GenerateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
 
   // Let's deal with the quiet moves first.
   while (open_moves) {
-    int to_sq = __builtin_ctzll(open_moves);
+    int to_sq = std::countr_zero(open_moves);
     Square to = Square::FromIndex(to_sq);
     Move open_move = {side,         Piece::kKing, from,  to,   std::nullopt,
                       std::nullopt, false,        false, false};
@@ -37,7 +39,7 @@ void GenerateKingMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
 
   // Now the capture moves.
   while (capture_moves) {
-    int to_sq = __builtin_ctzll(capture_moves);
+    int to_sq = std::countr_zero(capture_moves);
     Square to = Square::FromIndex(to_sq);
     Piece captured = mailbox[to_sq];
     Move capture_move = {side,         Piece::kKing, from,  to,   captured,

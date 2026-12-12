@@ -3,8 +3,8 @@
 #include "main_window.hpp"
 
 int main(int argc, char* argv[]) {
-  // Qapplication must be created before any widgets
-  // It takes argc/argv, because Qt accpets some command line arguments
+  // QApplication must be created before any widgets
+  // It takes argc/argv, because Qt accepts some command line arguments
   QApplication app(argc, argv);
 
   MainWindow window;

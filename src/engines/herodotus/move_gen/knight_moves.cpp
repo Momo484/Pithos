@@ -1,5 +1,7 @@
 #include "move_gen/knight_moves.hpp"
 
+#include <bit>
+
 #include "types/bitboard.hpp"
 #include "utils/bitboard_tables.hpp"
 
@@ -13,7 +15,7 @@ void GenerateKnightMoves(const PositionBitboards& pieces,
                          Bitboard enemy, Color side, std::vector<Move>& out) {
   Bitboard knight_bb = pieces[side][Piece::kKnight];
   while (knight_bb) {
-    int index = __builtin_ctzll(knight_bb);
+    int index = std::countr_zero(knight_bb);
     // Every square this knight can attack, straight from the precomputed table.
     Bitboard attacks = bitboard_tables::kNightAttacks[index];
     attacks &= ~friendly;
@@ -21,7 +23,7 @@ void GenerateKnightMoves(const PositionBitboards& pieces,
     Bitboard moves = attacks & ~enemy;
     Square from = Square::FromIndex(index);
     while (captures) {
-      int capture_idx = __builtin_ctzll(captures);
+      int capture_idx = std::countr_zero(captures);
       Square to = Square::FromIndex(capture_idx);
       out.push_back({side, Piece::kKnight, from, to, mailbox[capture_idx],
                      std::nullopt, false, false, false});
@@ -29,7 +31,7 @@ void GenerateKnightMoves(const PositionBitboards& pieces,
       captures &= captures - 1;
     }
     while (moves) {
-      int move_idx = __builtin_ctzll(moves);
+      int move_idx = std::countr_zero(moves);
       Square to = Square::FromIndex(move_idx);
       out.push_back({side, Piece::kKnight, from, to, std::nullopt, std::nullopt,
                      false, false, false});

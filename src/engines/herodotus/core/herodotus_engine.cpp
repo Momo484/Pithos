@@ -1,5 +1,6 @@
 #include "herodotus_engine.hpp"
 
+#include <bit>
 #include <cassert>
 #include <cctype>
 #include <iostream>
@@ -139,7 +140,7 @@ void HerodotusEngine::LoadFen(const std::string& fen) {
   int file = 0;
   for (char ch : board_field) {
     if (ch == '/') {
-      rank--;
+      --rank;
       file = 0;
     } else if (std::isdigit(static_cast<unsigned char>(ch))) {
       file += ch - '0';
@@ -171,7 +172,7 @@ void HerodotusEngine::LoadFen(const std::string& fen) {
       }
       pieces_[is_white ? Color::kWhite : Color::kBlack][piece] |=
           (1ULL << (rank * 8 + file));
-      file++;
+      ++file;
     }
   }
 
@@ -227,11 +228,11 @@ void HerodotusEngine::InitialiseHash() {
   zobrist_hash_ = 0;
   ZobristHash::Initialise();
 
-  for (int color = 0; color < Color::kNumColors; color++) {
-    for (int piece_type = 0; piece_type < Piece::kNumPieces; piece_type++) {
+  for (int color = 0; color < Color::kNumColors; ++color) {
+    for (int piece_type = 0; piece_type < Piece::kNumPieces; ++piece_type) {
       Bitboard bb = pieces_[color][piece_type];
       while (bb) {
-        int sq = __builtin_ctzll(bb);
+        int sq = std::countr_zero(bb);
         zobrist_hash_ ^= ZobristHash::piece_hash(static_cast<Piece>(piece_type),
                                                  static_cast<Color>(color),
                                                  Square::FromIndex(sq));
@@ -255,11 +256,11 @@ void HerodotusEngine::SyncMailbox() {
   for (auto& entry : mailbox_) {
     entry = Piece::kNumPieces;
   }
-  for (int color = 0; color < Color::kNumColors; color++) {
-    for (int piece_type = 0; piece_type < Piece::kNumPieces; piece_type++) {
+  for (int color = 0; color < Color::kNumColors; ++color) {
+    for (int piece_type = 0; piece_type < Piece::kNumPieces; ++piece_type) {
       Bitboard bb = pieces_[color][piece_type];
       while (bb) {
-        int sq = __builtin_ctzll(bb);
+        int sq = std::countr_zero(bb);
         mailbox_[sq] = static_cast<Piece>(piece_type);
         bb &= bb - 1;
       }
@@ -274,10 +275,10 @@ void HerodotusEngine::PrintBoardState() {
   std::vector<std::vector<char>> board(8, std::vector<char>(8, '.'));
 
   // Iterate through each colour and piece type.
-  for (int side = 0; side < Color::kNumColors; side++) {
+  for (int side = 0; side < Color::kNumColors; ++side) {
     bool is_white = (side == Color::kWhite) ? true : false;
 
-    for (int piece = 0; piece < Piece::kNumPieces; piece++) {
+    for (int piece = 0; piece < Piece::kNumPieces; ++piece) {
       // Character for this piece (the king is the default).
       char piece_char = 'k';  // Default to king, overridden below
       if (piece == Piece::kPawn) {
@@ -315,8 +316,8 @@ void HerodotusEngine::PrintBoardState() {
     }
   }
 
-  for (int i = 0; i < 8; i++) {
-    for (int j = 0; j < 8; j++) {
+  for (int i = 0; i < 8; ++i) {
+    for (int j = 0; j < 8; ++j) {
       std::cout << board[i][j] << " ";
     }
     std::cout << std::endl;
@@ -356,7 +357,7 @@ void HerodotusEngine::MakeMove(Move move) {
 
   if (move.color == Color::kBlack) {
     // The full move number advances after black's move.
-    game_state_.full_move_number++;
+    ++game_state_.full_move_number;
   }
 
   if (move.is_castling) {
@@ -500,17 +501,17 @@ void HerodotusEngine::MakeMove(Move move) {
 
   game_state_.active_color =
       move.color == Color::kWhite ? Color::kBlack : Color::kWhite;
-  board_state_hash_count_[zobrist_hash_]++;
+  ++board_state_hash_count_[zobrist_hash_];
 }
 
 // Restores the position from the most recent memento, undoing the hash, game
 // state, bitboard and mailbox changes made by makeMove().
-void HerodotusEngine::UndoMove(void) {
+void HerodotusEngine::UndoMove() {
   assert(!history_.empty() && "undoMove called with empty history");
   BoardMemento memento = std::move(history_.top());
   history_.pop();
   auto sq_idx = [](Square s) { return s.rank * 8 + s.file; };
-  board_state_hash_count_[zobrist_hash_]--;
+  --board_state_hash_count_[zobrist_hash_];
 
   const Move& move = memento.move;
 

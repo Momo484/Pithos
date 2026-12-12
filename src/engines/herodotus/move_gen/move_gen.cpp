@@ -1,5 +1,6 @@
 #include "move_gen/move_gen.hpp"
 
+#include <bit>
 #include <cstdint>
 
 #include "core/herodotus_engine.hpp"
@@ -58,7 +59,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
       (side == kWhite) ? engine.black_pieces() : engine.white_pieces();
   Bitboard all = engine.all_pieces();
   Bitboard king_bb = engine.pieces_[side][Piece::kKing];
-  int king_idx = __builtin_ctzll(king_bb);
+  int king_idx = std::countr_zero(king_bb);
 
   // Let's start with bishops/queens.
   // Diagonal threats: bishop attacks from the king square, minus friendlies.
@@ -67,7 +68,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
   Bitboard diag_threats =
       magic_bitboards::bishop_attacks(king_idx, all) & ~friendly;
   while (diag_threats) {
-    int threat_idx = __builtin_ctzll(diag_threats);
+    int threat_idx = std::countr_zero(diag_threats);
     if (engine.mailbox_[threat_idx] == Piece::kBishop ||
         engine.mailbox_[threat_idx] == Piece::kQueen) {
       return true;
@@ -78,7 +79,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
   Bitboard straight_threats =
       magic_bitboards::rook_attacks(king_idx, all) & ~friendly;
   while (straight_threats) {
-    int threat_idx = __builtin_ctzll(straight_threats);
+    int threat_idx = std::countr_zero(straight_threats);
     if (engine.mailbox_[threat_idx] == Piece::kRook ||
         engine.mailbox_[threat_idx] == Piece::kQueen) {
       return true;
@@ -91,7 +92,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
   Bitboard knight_threats =
       bitboard_tables::kNightAttacks[king_idx] & ~friendly;
   while (knight_threats) {
-    int threat_idx = __builtin_ctzll(knight_threats);
+    int threat_idx = std::countr_zero(knight_threats);
     if (engine.mailbox_[threat_idx] == Piece::kKnight) {
       return true;
     }
@@ -111,7 +112,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
   }
   pawn_threats = pawn_threats & ~friendly;
   while (pawn_threats) {
-    int threat_idx = __builtin_ctzll(pawn_threats);
+    int threat_idx = std::countr_zero(pawn_threats);
     if (engine.mailbox_[threat_idx] == Piece::kPawn) {
       return true;
     }
@@ -156,7 +157,7 @@ bool ValidateMove(HerodotusEngine& engine, Move move) {
       dir = -1;
     }
     Square king_square = Square::FromIndex(
-        __builtin_ctzll(engine.pieces_[move.color][Piece::kKing]));
+        std::countr_zero(engine.pieces_[move.color][Piece::kKing]));
     Square transit_square = {king_square.rank,
                              static_cast<uint8_t>(king_square.file + dir)};
     // The transit square should be clear as per move generation logic.

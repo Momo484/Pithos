@@ -1,5 +1,7 @@
 #include "move_gen/pawn_moves.hpp"
 
+#include <bit>
+
 #include "types/move.hpp"
 #include "types/square.hpp"
 
@@ -45,7 +47,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     Bitboard promotions = single_pushes & kRank8;
     while (promotions) {
       // Count trailing zeroes to find the index of the next set bit.
-      int to_sq = __builtin_ctzll(promotions);
+      int to_sq = std::countr_zero(promotions);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank - 1), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, Piece::kKnight,
@@ -65,7 +67,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // Masking off the promotion rank lets us ignore promotions here.
     Bitboard non_promo = single_pushes & ~kRank8;
     while (non_promo) {
-      int to_sq = __builtin_ctzll(non_promo);
+      int to_sq = std::countr_zero(non_promo);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank - 1), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, std::nullopt,
@@ -77,7 +79,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // Pawns that single-pushed to rank 3 can push again to rank 4
     Bitboard double_pushes = ((single_pushes & kRank3) << 8) & empty;
     while (double_pushes) {
-      int to_sq = __builtin_ctzll(double_pushes);
+      int to_sq = std::countr_zero(double_pushes);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank - 2), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, std::nullopt,
@@ -89,7 +91,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
 
     Bitboard cap_east = (pawn_bb << 9) & ~kFileA & enemy;
     while (cap_east) {
-      int to_sq = __builtin_ctzll(cap_east);
+      int to_sq = std::countr_zero(cap_east);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank - 1),
                      static_cast<std::uint8_t>(to.file - 1)};
@@ -99,7 +101,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
 
     Bitboard cap_west = (pawn_bb << 7) & ~kFileH & enemy;
     while (cap_west) {
-      int to_sq = __builtin_ctzll(cap_west);
+      int to_sq = std::countr_zero(cap_west);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank - 1),
                      static_cast<std::uint8_t>(to.file + 1)};
@@ -116,7 +118,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
       Bitboard attackers =
           ((ep_bb >> 9) & ~kFileH | (ep_bb >> 7) & ~kFileA) & pawn_bb;
       while (attackers) {
-        int from_sq = __builtin_ctzll(attackers);
+        int from_sq = std::countr_zero(attackers);
         Square from = Square::FromIndex(from_sq);
         Square to = *state.en_passant;
         // I believe make move can derive where the captured pawn was, so no
@@ -137,7 +139,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // Promotions (reached rank 1)
     Bitboard promotions = single_pushes & kRank1;
     while (promotions) {
-      int to_sq = __builtin_ctzll(promotions);
+      int to_sq = std::countr_zero(promotions);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank + 1), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, Piece::kKnight,
@@ -154,7 +156,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // Non-promotion single pushes
     Bitboard non_promo = single_pushes & ~kRank1;
     while (non_promo) {
-      int to_sq = __builtin_ctzll(non_promo);
+      int to_sq = std::countr_zero(non_promo);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank + 1), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, std::nullopt,
@@ -166,7 +168,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // Pawns that single-pushed to rank 6 can push again to rank 5
     Bitboard double_pushes = ((single_pushes & kRank6) >> 8) & empty;
     while (double_pushes) {
-      int to_sq = __builtin_ctzll(double_pushes);
+      int to_sq = std::countr_zero(double_pushes);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank + 2), to.file};
       out.push_back({side, Piece::kPawn, from, to, std::nullopt, std::nullopt,
@@ -177,7 +179,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     // --- Captures ---
     Bitboard cap_east = (pawn_bb >> 7) & ~kFileA & enemy;
     while (cap_east) {
-      int to_sq = __builtin_ctzll(cap_east);
+      int to_sq = std::countr_zero(cap_east);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank + 1),
                      static_cast<std::uint8_t>(to.file - 1)};
@@ -186,7 +188,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     }
     Bitboard cap_west = (pawn_bb >> 9) & ~kFileH & enemy;
     while (cap_west) {
-      int to_sq = __builtin_ctzll(cap_west);
+      int to_sq = std::countr_zero(cap_west);
       Square to = Square::FromIndex(to_sq);
       Square from = {static_cast<std::uint8_t>(to.rank + 1),
                      static_cast<std::uint8_t>(to.file + 1)};
@@ -202,7 +204,7 @@ void GeneratePawnMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
       Bitboard attackers =
           ((ep_bb << 9) & ~kFileA | (ep_bb << 7) & ~kFileH) & pawn_bb;
       while (attackers) {
-        int from_sq = __builtin_ctzll(attackers);
+        int from_sq = std::countr_zero(attackers);
         Square from = Square::FromIndex(from_sq);
         Square to = *state.en_passant;
         Move en_passant_move = {side, Piece::kPawn, from,

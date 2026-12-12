@@ -1,6 +1,6 @@
 #pragma once
-
 #include <array>
+#include <bit>
 #include <cstdlib>
 
 #include "types/bitboard.hpp"
@@ -62,13 +62,13 @@ inline constexpr auto kBetween = GenerateBetween();
 // Convenience wrapper: accepts bitboard masks (single-bit) and returns squares
 // strictly between them. Extracts the square index via ctzll internally.
 inline Bitboard BetweenSquares(Bitboard sq1, Bitboard sq2) {
-  return kBetween[__builtin_ctzll(sq1)][__builtin_ctzll(sq2)];
+  return kBetween[std::countr_zero(sq1)][std::countr_zero(sq2)];
 }
 
 // Precomputed knight attack table [square_index -> attacked squares bitmask].
 constexpr std::array<Bitboard, Square::kNumSquares> GenerateKnightAttacks() {
   std::array<Bitboard, Square::kNumSquares> table{};
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Bitboard cur_pos = 1ULL << i;
     Bitboard attacks =
         ((cur_pos << 17) & ~(kFileA)) | ((cur_pos << 15) & ~(kFileH)) |
@@ -110,7 +110,7 @@ inline constexpr auto kNightAttacks = GenerateKnightAttacks();
 // discarding any squares occupied by friendly pieces.
 constexpr std::array<Bitboard, Square::kNumSquares> GenerateKingAttacks() {
   std::array<Bitboard, Square::kNumSquares> table{};
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Bitboard king_bb = 1ULL << i;
     table[i] = ((king_bb << 1) & ~kFileA) | ((king_bb >> 1) & ~kFileH) |
                (king_bb << 8) | (king_bb >> 8) | ((king_bb << 7) & ~kFileH) |

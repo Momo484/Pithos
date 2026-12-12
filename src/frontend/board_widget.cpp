@@ -17,9 +17,11 @@ BoardWidget::BoardWidget(Game& game, QWidget* parent)
   setFocusPolicy(Qt::StrongFocus);
   for (char c : {'P', 'N', 'B', 'R', 'Q', 'K', 'p', 'n', 'b', 'r', 'q', 'k'}) {
     std::string filename = ":/pieces/";
-    filename += (char)std::tolower(c);  // piece letter — p, n, b, r, q, k
-    filename +=
-        std::isupper(c) ? 'w' : 'b';  // colour — w for white, b for black
+    filename += static_cast<char>(std::tolower(
+        static_cast<unsigned char>(c)));  // piece letter — p, n, b, r, q, k
+    filename += std::isupper(static_cast<unsigned char>(c))
+                    ? 'w'
+                    : 'b';  // colour — w for white, b for black
     filename += ".svg";
     piece_pixmaps_[c] = QPixmap(QString::fromStdString(filename));
   }
@@ -72,8 +74,8 @@ void BoardWidget::paintEvent(QPaintEvent*) {
       game_.legal_destinations(backend_selected);
 
   // --- pass 1: draw squares ---
-  for (int r = 0; r < 8; r++) {
-    for (int f = 0; f < 8; f++) {
+  for (int r = 0; r < 8; ++r) {
+    for (int f = 0; f < 8; ++f) {
       Square sq = {f, r};
       bool is_light = (r + f) % 2 == 0;
       QColor color = is_light ? QColor(240, 217, 181) : QColor(181, 136, 99);
@@ -85,8 +87,8 @@ void BoardWidget::paintEvent(QPaintEvent*) {
   }
 
   // --- pass 2: draw pieces ---
-  for (int r = 0; r < 8; r++) {
-    for (int f = 0; f < 8; f++) {
+  for (int r = 0; r < 8; ++r) {
+    for (int f = 0; f < 8; ++f) {
       Square sq = {f, r};
       // skip the dragged piece's origin square
       if (is_dragging_ && sq == selected_square_) {
@@ -101,8 +103,8 @@ void BoardWidget::paintEvent(QPaintEvent*) {
 
   // --- pass 3: draw move hints on top of everything ---
   painter.setPen(Qt::NoPen);
-  for (int r = 0; r < 8; r++) {
-    for (int f = 0; f < 8; f++) {
+  for (int r = 0; r < 8; ++r) {
+    for (int f = 0; f < 8; ++f) {
       // hints are in backend coordinates, so flip r for lookup
       Square backend_sq = {f, 7 - r};
       if (!move_hints.count(backend_sq)) {

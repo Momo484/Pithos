@@ -13,7 +13,14 @@
 
 #include "utils/magic_bitboards.hpp"
 
-using namespace magic_bitboards;
+using magic_bitboards::FindBishopMagic;
+using magic_bitboards::FindRookMagic;
+using magic_bitboards::GenerateBishopAttacks;
+using magic_bitboards::GenerateRookAttacks;
+using magic_bitboards::kBishopRelevant;
+using magic_bitboards::kBishopShifts;
+using magic_bitboards::kRookRelevant;
+using magic_bitboards::kRookShifts;
 
 namespace {
 
@@ -41,7 +48,7 @@ bool VerifyMagic(Square square, Bitboard mask, int shift, uint64_t magic,
 void PrintU64Array(const char* name, const std::array<uint64_t, 64>& values) {
   std::printf("constexpr std::array<Bitboard, Square::kNumSquares> %s = {\n",
               name);
-  for (int i = 0; i < 64; i++) {
+  for (int i = 0; i < 64; ++i) {
     std::printf("    0x%016llxULL,%s", (unsigned long long)values[i],
                 (i % 4 == 3) ? "\n" : " ");
   }
@@ -50,7 +57,7 @@ void PrintU64Array(const char* name, const std::array<uint64_t, 64>& values) {
 
 void PrintIntArray(const char* name, const std::array<int, 64>& values) {
   std::printf("constexpr std::array<int, Square::kNumSquares> %s = {", name);
-  for (int i = 0; i < 64; i++) {
+  for (int i = 0; i < 64; ++i) {
     if (i % 16 == 0) {
       std::printf("\n    ");
     }
@@ -65,7 +72,7 @@ int main() {
   std::array<uint64_t, 64> rook_magics{};
   std::array<uint64_t, 64> bishop_magics{};
 
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Square sq = Square::FromIndex(i);
     rook_magics[i] = FindRookMagic(sq);
     bishop_magics[i] = FindBishopMagic(sq);
@@ -73,7 +80,7 @@ int main() {
 
   // Cross-check every magic against the naive slider before printing it.
   bool all_valid = true;
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Square sq = Square::FromIndex(i);
     if (!VerifyMagic(sq, kRookRelevant[i], kRookShifts[i], rook_magics[i],
                      GenerateRookAttacks)) {

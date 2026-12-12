@@ -7,7 +7,7 @@
 // Rank 0 is rank 1 (bits 0-7: a1-h1) up to rank 7 (bits 56-63: a8-h8);
 // within a rank, files run a (lowest bit) to h (highest bit).
 
-typedef uint64_t Bitboard;
+using Bitboard = uint64_t;
 
 constexpr Bitboard kEmptyBoard = 0x0000000000000000ULL;
 constexpr Bitboard kFullBoard = 0xFFFFFFFFFFFFFFFFULL;

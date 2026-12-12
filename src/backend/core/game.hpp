@@ -1,5 +1,5 @@
-// Game.hpp
 #pragma once
+#include <string>
 #include <unordered_set>
 
 #include "board.hpp"
@@ -26,7 +26,6 @@ public:
   GameResult result() const { return result_; }
   bool is_white_turn() const { return white_turn_; }
   std::string board_fen() { return board_.GenerateFen(); }
-  std::vector<std::string>& move_history() const;
   std::unordered_set<Square, SquareHash> legal_destinations(Square from);
   char square(int file, int rank) const;
   void Reset();

@@ -126,11 +126,11 @@ public:
 
   // Restores the position from the most recent memento, including bitboards,
   // mailbox, game state and hash.
-  void UndoMove(void);
+  void UndoMove();
 
   // These two functions are meant to be played one after the other and serves
-  // as lean variations of the two functiosn above without the extreme
-  // bookeeping that isn't neccesary when the move is immediately unmade.
+  // as lean variations of the two functions above without the extreme
+  // bookkeeping that isn't necessary when the move is immediately unmade.
   void MakeMoveFast(Move move);
   void UndoMoveFast(Move move);
 

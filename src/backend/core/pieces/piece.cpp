@@ -2,8 +2,6 @@
 
 #include "../board.hpp"
 
-using namespace std;
-
 // Constructor implementation using a C++ "Initializer List"
 Piece::Piece(bool white, char sym) : is_white_(white), symbol_(sym) {}
 
@@ -12,7 +10,7 @@ Piece::~Piece() {}
 
 std::vector<Move> Piece::sliding_moves(
     const Board& board, Square position,
-    const std::vector<std::pair<int, int>>& dirs) const {
+    std::span<const std::pair<int, int>> dirs) const {
   std::vector<Move> moves;
 
   for (const auto& dir : dirs) {

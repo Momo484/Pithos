@@ -18,8 +18,8 @@ struct StateSnapshot {
 
 StateSnapshot Snapshot(const HerodotusEngine& e) {
   StateSnapshot s;
-  for (int c = 0; c < Color::kNumColors; c++) {
-    for (int p = 0; p < Piece::kNumPieces; p++) {
+  for (int c = 0; c < Color::kNumColors; ++c) {
+    for (int p = 0; p < Piece::kNumPieces; ++p) {
       s.pieces[c][p] =
           e.piece_bitboard(static_cast<Color>(c), static_cast<Piece>(p));
     }
@@ -33,8 +33,8 @@ StateSnapshot Snapshot(const HerodotusEngine& e) {
 
 // Returns a description of the first differing field, or "" if identical.
 std::string FirstMismatch(const StateSnapshot& a, const StateSnapshot& b) {
-  for (int c = 0; c < Color::kNumColors; c++) {
-    for (int p = 0; p < Piece::kNumPieces; p++) {
+  for (int c = 0; c < Color::kNumColors; ++c) {
+    for (int p = 0; p < Piece::kNumPieces; ++p) {
       if (a.pieces[c][p] != b.pieces[c][p]) {
         return "bitboard color=" + std::to_string(c) +
                " piece=" + std::to_string(p);
@@ -72,7 +72,7 @@ bool MovesEqual(const std::vector<Move>& a, const std::vector<Move>& b) {
   if (a.size() != b.size()) {
     return false;
   }
-  for (size_t i = 0; i < a.size(); i++) {
+  for (size_t i = 0; i < a.size(); ++i) {
     const Move& x = a[i];
     const Move& y = b[i];
     if (x.color != y.color || x.piece != y.piece || x.from != y.from ||
@@ -122,11 +122,12 @@ TEST_CASE("makeMove + undoMove restore the full engine state", "[makeundo]") {
     REQUIRE_FALSE(original_moves.empty());
 
     for (const Move& move : original_moves) {
-      INFO("position: " << pos.name << " | move from=" << (int)move.from.rank
-                        << "," << (int)move.from.file
-                        << " to=" << (int)move.to.rank << ","
-                        << (int)move.to.file << " ep=" << move.is_en_passant
-                        << " castle=" << move.is_castling
+      INFO("position: " << pos.name
+                        << " | move from=" << static_cast<int>(move.from.rank)
+                        << "," << static_cast<int>(move.from.file)
+                        << " to=" << static_cast<int>(move.to.rank) << ","
+                        << static_cast<int>(move.to.file) << " ep="
+                        << move.is_en_passant << " castle=" << move.is_castling
                         << " promo=" << move.promotion.has_value());
 
       engine.MakeMove(move);

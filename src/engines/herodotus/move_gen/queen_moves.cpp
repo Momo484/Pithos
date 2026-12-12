@@ -1,5 +1,6 @@
 #include "move_gen/queen_moves.hpp"
 
+#include <bit>
 #include <optional>
 
 #include "types/types.hpp"
@@ -17,14 +18,14 @@ void GenerateQueenMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
   // Sliders need every blocker, not just the enemies.
   Bitboard occupancy = friendly | enemy;
   while (queen_bb) {
-    int index = __builtin_ctzll(queen_bb);
+    int index = std::countr_zero(queen_bb);
     Bitboard attacks = magic_bitboards::queen_attacks(index, occupancy);
     attacks &= ~friendly;
     Bitboard captures = attacks & enemy;
     Bitboard moves = attacks & ~enemy;
     Square from = Square::FromIndex(index);
     while (captures) {
-      int capture_idx = __builtin_ctzll(captures);
+      int capture_idx = std::countr_zero(captures);
       Square to = Square::FromIndex(capture_idx);
       out.push_back({side, Piece::kQueen, from, to, mailbox[capture_idx],
                      std::nullopt, false, false, false});
@@ -32,7 +33,7 @@ void GenerateQueenMoves(const PositionBitboards& pieces, const Mailbox& mailbox,
     }
 
     while (moves) {
-      int move_idx = __builtin_ctzll(moves);
+      int move_idx = std::countr_zero(moves);
       Square to = Square::FromIndex(move_idx);
       out.push_back({side, Piece::kQueen, from, to, std::nullopt, std::nullopt,
                      false, false, false});

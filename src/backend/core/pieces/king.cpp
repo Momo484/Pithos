@@ -1,18 +1,11 @@
 #include "king.hpp"
 
-using namespace std;
-
 King::King(bool is_white) : Piece(is_white, (is_white ? 'K' : 'k')) {}
 
 King::~King() {}
 
-const std::vector<std::pair<int, int>> King::kDirs = {
-    {1, 0}, {-1, 0}, {0, 1},  {0, -1},  // Rook dirs
-    {1, 1}, {1, -1}, {-1, 1}, {-1, -1}  // Bishop dirs
-};
-
-vector<Move> King::legal_moves(const Board& board, Square position) {
-  vector<Move> moves;
+std::vector<Move> King::legal_moves(const Board& board, Square position) {
+  std::vector<Move> moves;
   // lets first check all the 1 steppers
   for (const auto& dir : kDirs) {
     Square move_to = {position.x + dir.first, position.y + dir.second};
@@ -24,7 +17,7 @@ vector<Move> King::legal_moves(const Board& board, Square position) {
 
     Piece* target = board.piece_at(move_to);
     if (target == nullptr) {
-      // we good to move here pseuo-legally
+      // we good to move here pseudo-legally
       moves.push_back(Move(position, move_to, MoveType::kNormal, is_white_));
     } else if (target->is_white() != is_white_) {
       moves.push_back(Move(position, move_to, MoveType::kCapture, is_white_,

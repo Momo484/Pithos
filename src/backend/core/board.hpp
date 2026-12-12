@@ -14,7 +14,7 @@ class Piece;
 class Board {
 private:
   char squares_[8][8];
-  // we keep static peice objects for logic calls
+  // we keep static piece objects for logic calls
   std::unique_ptr<Piece> piece_singletons_[12];
 
   Square ep_target_ = {-1, -1};
@@ -33,7 +33,7 @@ private:
 
   /**
    * @brief Takes a list of pseudoLegal moves and filters it, by determining
-   * which moves are legal This is acheived by naivly making the move, checking
+   * which moves are legal This is achieved by naively making the move, checking
    * if the current sides king is in check Then undoing the move, given the
    * king's status, the move is either legal (unchecked) or filtered out
    * @return A list of legal moves that are playable.
@@ -62,7 +62,7 @@ public:
   Piece* piece_at(Square sq) const;
 
   /**
-   * @brief returns the character of the peice at the particular square on the
+   * @brief returns the character of the piece at the particular square on the
    * board
    * @return a character of the piece at square.
    */
@@ -72,7 +72,7 @@ public:
    * @brief Helper function that determines if a given square is on the chess
    * board
    * @return true if the square is on the board
-   * @return false if the square is not on the baord.
+   * @return false if the square is not on the board.
    */
   static bool OnBoard(Square sq);
 
@@ -104,7 +104,7 @@ public:
    * @return True if the king is in check
    * @return False if the king is not in check
    */
-  const bool is_king_checked(bool is_white);
+  bool is_king_checked(bool is_white);
   /**
    * @brief For a given player, generates all the legal moves that that player
    * may make, without putting their king in check.

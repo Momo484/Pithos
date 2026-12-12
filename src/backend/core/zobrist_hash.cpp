@@ -10,19 +10,19 @@ uint64_t ZobristHash::castling_rights[16];
 uint64_t ZobristHash::en_passant_files[8];
 
 int ZobristHash::piece_index(char symbol) {
-  switch (std::tolower(symbol)) {
+  switch (std::tolower(static_cast<unsigned char>(symbol))) {
     case 'p':
-      return std::isupper(symbol) ? 0 : 6;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 0 : 6;
     case 'n':
-      return std::isupper(symbol) ? 1 : 7;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 1 : 7;
     case 'b':
-      return std::isupper(symbol) ? 2 : 8;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 2 : 8;
     case 'r':
-      return std::isupper(symbol) ? 3 : 9;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 3 : 9;
     case 'q':
-      return std::isupper(symbol) ? 4 : 10;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 4 : 10;
     case 'k':
-      return std::isupper(symbol) ? 5 : 11;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 5 : 11;
     default:
       return -1;
   }
@@ -33,14 +33,14 @@ void ZobristHash::Initialise() {
     return;
   }
 
-  // It is currently fixed for reproducability
+  // It is currently fixed for reproducibility
   std::mt19937_64 rng(0xDEADBEEF);
   std::uniform_int_distribution<uint64_t> dist;
 
-  // We give each peice square combination it's own random number for the hash
+  // We give each piece square combination it's own random number for the hash
   // to XOR.
-  for (int sq = 0; sq < kNumSquares; sq++) {
-    for (int pc = 0; pc < kNumPieces; pc++) {
+  for (int sq = 0; sq < kNumSquares; ++sq) {
+    for (int pc = 0; pc < kNumPieces; ++pc) {
       piece_square_table[sq][pc] = dist(rng);
     }
   }
@@ -49,11 +49,11 @@ void ZobristHash::Initialise() {
   // hopefully unique.
   white_to_move = dist(rng);
 
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 16; ++i) {
     castling_rights[i] = dist(rng);
   }
 
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     en_passant_files[i] = dist(rng);
   }
 

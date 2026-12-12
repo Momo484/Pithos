@@ -38,7 +38,7 @@ bool Game::SubmitMove(const std::string& uci) {
     return false;
   }
 
-  // uci is purely, square to square, and promo peice appending if it wants it
+  // uci is purely, square to square, and promo piece appending if it wants it
   Square from = {uci[0] - 'a', uci[1] - '1'};
   Square to = {uci[2] - 'a', uci[3] - '1'};
   char promo = uci.size() == 5 ? uci[4] : 0;

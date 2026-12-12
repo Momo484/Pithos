@@ -17,19 +17,19 @@ std::array<uint64_t, 16> ZobristHash::castling_rights;
 std::array<uint64_t, 8> ZobristHash::en_passant_files;
 
 int ZobristHash::piece_index(char symbol) {
-  switch (std::tolower(symbol)) {
+  switch (std::tolower(static_cast<unsigned char>(symbol))) {
     case 'p':
-      return std::isupper(symbol) ? 0 : 6;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 0 : 6;
     case 'n':
-      return std::isupper(symbol) ? 1 : 7;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 1 : 7;
     case 'b':
-      return std::isupper(symbol) ? 2 : 8;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 2 : 8;
     case 'r':
-      return std::isupper(symbol) ? 3 : 9;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 3 : 9;
     case 'q':
-      return std::isupper(symbol) ? 4 : 10;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 4 : 10;
     case 'k':
-      return std::isupper(symbol) ? 5 : 11;
+      return std::isupper(static_cast<unsigned char>(symbol)) ? 5 : 11;
     default:
       return -1;
   }

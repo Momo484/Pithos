@@ -34,24 +34,24 @@ Piece* Board::piece_at(Square sq) const {
   }
 
   int idx = -1;
-  switch (std::tolower(piece)) {
+  switch (std::tolower(static_cast<unsigned char>(piece))) {
     case 'p':
-      idx = std::isupper(piece) ? 0 : 6;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 0 : 6;
       break;
     case 'n':
-      idx = std::isupper(piece) ? 1 : 7;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 1 : 7;
       break;
     case 'b':
-      idx = std::isupper(piece) ? 2 : 8;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 2 : 8;
       break;
     case 'r':
-      idx = std::isupper(piece) ? 3 : 9;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 3 : 9;
       break;
     case 'q':
-      idx = std::isupper(piece) ? 4 : 10;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 4 : 10;
       break;
     case 'k':
-      idx = std::isupper(piece) ? 5 : 11;
+      idx = std::isupper(static_cast<unsigned char>(piece)) ? 5 : 11;
       break;
   }
 
@@ -107,8 +107,8 @@ Board::Board() {
 
 void Board::SetupStartingPosition() {
   // Clear the board
-  for (int i = 0; i < 8; i++) {
-    for (int j = 0; j < 8; j++) {
+  for (int i = 0; i < 8; ++i) {
+    for (int j = 0; j < 8; ++j) {
       squares_[i][j] = ' ';
     }
   }
@@ -127,7 +127,7 @@ void Board::SetupStartingPosition() {
   squares_[7][7] = 'r';
 
   // Rank 7 (y = 6): Black Pawns
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     squares_[6][i] = 'p';
   }
 
@@ -136,7 +136,7 @@ void Board::SetupStartingPosition() {
   // --- WHITE PIECES (Bottom of the board) ---
 
   // Rank 2 (y = 1): White Pawns
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     squares_[1][i] = 'P';
   }
 
@@ -157,8 +157,8 @@ void Board::SetupStartingPosition() {
   castling_ = {};
 
   // we compute our initialse zobristHash here
-  for (int y = 0; y < 8; y++) {
-    for (int x = 0; x < 8; x++) {
+  for (int y = 0; y < 8; ++y) {
+    for (int x = 0; x < 8; ++x) {
       if (squares_[y][x] != ' ') {
         zobrist_hash_ ^= ZobristHash::piece_hash(squares_[y][x], {x, y});
       }
@@ -172,10 +172,10 @@ void Board::SetupStartingPosition() {
 
 // -- Check Detection
 // ------------------------------------------------------------------------------
-const bool Board::is_king_checked(bool is_white) {
+bool Board::is_king_checked(bool is_white) {
   // ray cast from the king
   // first we find the king, we could keep a reference, but that seems
-  // uneccesary.
+  // unnecessary.
 
   Square king_pos = is_white ? white_king_pos_ : black_king_pos_;
 
@@ -340,8 +340,8 @@ std::vector<Move> Board::PseudoToLegalMoves(const std::vector<Move> moves) {
 
 std::vector<Move> Board::GenerateAllLegalMoves(bool is_white_turn) {
   std::vector<Move> pseudo_legal_moves;
-  for (int i = 0; i < 8; i++) {
-    for (int j = 0; j < 8; j++) {
+  for (int i = 0; i < 8; ++i) {
+    for (int j = 0; j < 8; ++j) {
       Piece* piece = piece_at({j, i});
       if (piece != nullptr && piece->is_white() == is_white_turn) {
         std::vector<Move> piece_pseudo_legal =
@@ -381,10 +381,10 @@ void Board::MakeMove(Move move) {
 
   if (!move.is_white()) {
     // we increment fullMoveClock on black turns.
-    full_move_clock_++;
+    ++full_move_clock_;
   }
 
-  if (std::tolower(moving_piece) == 'k') {
+  if (std::tolower(static_cast<unsigned char>(moving_piece)) == 'k') {
     if (move.is_white()) {
       white_king_pos_ = to;
     } else {
@@ -394,7 +394,7 @@ void Board::MakeMove(Move move) {
 
   switch (move.type()) {
     case MoveType::kNormal: {
-      if (std::tolower(moving_piece) == 'p') {
+      if (std::tolower(static_cast<unsigned char>(moving_piece)) == 'p') {
         // reset halfMoveClock on pawn move.
         half_move_clock_ = 0;
       }
@@ -423,7 +423,8 @@ void Board::MakeMove(Move move) {
       break;
     }
     case MoveType::kEnPassant: {
-      char captured_pawn = std::isupper(moving_piece) ? 'p' : 'P';
+      char captured_pawn =
+          std::isupper(static_cast<unsigned char>(moving_piece)) ? 'p' : 'P';
       zobrist_hash_ ^= ZobristHash::piece_hash(captured_pawn, {to.x, from.y});
       squares_[to.y][to.x] = moving_piece;
       squares_[from.y][from.x] = ' ';
@@ -484,7 +485,7 @@ void Board::MakeMove(Move move) {
       castling_.white_king_side, castling_.white_queen_side,
       castling_.black_king_side, castling_.black_queen_side);
 
-  board_state_hash_count_[zobrist_hash_]++;
+  ++board_state_hash_count_[zobrist_hash_];
 }
 
 // -- undoMove
@@ -494,7 +495,7 @@ void Board::UndoMove() {
   BoardMemento memento = std::move(history_.top());
   history_.pop();
 
-  board_state_hash_count_[zobrist_hash_]--;
+  --board_state_hash_count_[zobrist_hash_];
 
   const Move& move = memento.move;
   Square from = move.from();
@@ -507,12 +508,12 @@ void Board::UndoMove() {
 
   if (!move.is_white()) {
     // we decrement our fullMoveClock since we undid a black move
-    full_move_clock_--;
+    --full_move_clock_;
   }
 
   // update the king position
   char piece = squares_[to.y][to.x];
-  if (std::tolower(piece) == 'k') {
+  if (std::tolower(static_cast<unsigned char>(piece)) == 'k') {
     if (move.is_white()) {
       white_king_pos_ = from;
     } else {
@@ -619,12 +620,12 @@ std::string Board::GenerateFen() {
   std::string fen = "";
 
   // First Field: piece position
-  for (int rank = 7; rank >= 0; rank--) {
+  for (int rank = 7; rank >= 0; --rank) {
     int empty = 0;
-    for (int file = 0; file < 8; file++) {
+    for (int file = 0; file < 8; ++file) {
       char current = squares_[rank][file];
       if (current == ' ') {
-        empty++;
+        ++empty;
       } else {
         if (empty != 0) {
           fen += std::to_string(empty);

@@ -279,7 +279,7 @@ TEST_CASE("Promotion: four promotions generated at the last rank",
     if (m.piece == Piece::kPawn && m.from == Square{6, 0} &&
         m.to == Square{7, 0}) {
       REQUIRE(m.promotion.has_value());
-      promotions++;
+      ++promotions;
       switch (*m.promotion) {
         case Piece::kKnight:
           saw_knight = true;
@@ -319,10 +319,10 @@ TEST_CASE("Promotion: capture-promotion keeps the captured piece",
     }
     if (m.to == Square{7, 1}) {  // b8 capture
       REQUIRE(m.captured == Piece::kKnight);
-      capture_promotions++;
+      ++capture_promotions;
     } else if (m.to == Square{7, 0}) {  // a8 quiet push
       REQUIRE_FALSE(m.captured.has_value());
-      quiet_promotions++;
+      ++quiet_promotions;
     }
   }
   REQUIRE(capture_promotions == 4);

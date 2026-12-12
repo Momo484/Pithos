@@ -28,7 +28,7 @@ private:
 public:
   /**
   * @brief initialises the hash values for each piece, the castling rights 
-  * possiblities and enPassant files witha random uint16_t
+  * possibilities and enPassant files witha random uint16_t
   */
   static void Initialise();
 

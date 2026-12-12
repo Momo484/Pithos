@@ -1,9 +1,13 @@
 #pragma once
+#include <array>
+#include <utility>
+
 #include "piece.hpp"
 
 class Rook : public Piece {
 private:
-  static const std::vector<std::pair<int, int>> kDirs;
+  inline static constexpr std::array<std::pair<int, int>, 4> kDirs = {
+      {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}};
 
 public:
   Rook(bool is_white);

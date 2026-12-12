@@ -1,6 +1,6 @@
 #pragma once
-
 #include <array>
+#include <bit>
 #include <cstddef>
 
 #include "types/bitboard.hpp"
@@ -75,7 +75,7 @@ constexpr Bitboard RayCast(Square start, RayDirection dir, Bitboard blockers) {
 constexpr std::array<Bitboard, Square::kNumSquares> GenerateRookRelevant() {
   std::array<Bitboard, Square::kNumSquares> rook_relevant{};
 
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Square start = Square::FromIndex(i);
 
     Bitboard rays = RayCast(start, kNorth, 0ULL) |
@@ -106,7 +106,7 @@ constexpr std::array<Bitboard, Square::kNumSquares> GenerateBishopRelevant() {
   // a simple solution to the edge-square cases.
   Bitboard ring_mask = kFileA | kFileH | kRank1 | kRank8;
 
-  for (int i = 0; i < Square::kNumSquares; i++) {
+  for (int i = 0; i < Square::kNumSquares; ++i) {
     Square start = Square::FromIndex(i);
 
     Bitboard rays =
@@ -128,8 +128,8 @@ constexpr auto kBishopRelevant = GenerateBishopRelevant();
 // evaluating (((occupancy & relevant[i]) * magic[i]) >> shift[i]).
 constexpr std::array<int, Square::kNumSquares> GenerateRookShifts() {
   std::array<int, Square::kNumSquares> shifts{};
-  for (int i = 0; i < 64; i++) {
-    shifts[i] = 64 - std::__popcount(kRookRelevant[i]);
+  for (int i = 0; i < 64; ++i) {
+    shifts[i] = 64 - std::popcount(kRookRelevant[i]);
   }
   return shifts;
 }
@@ -138,8 +138,8 @@ constexpr auto kRookShifts = GenerateRookShifts();
 
 constexpr std::array<int, Square::kNumSquares> GenerateBishopShifts() {
   std::array<int, Square::kNumSquares> shifts{};
-  for (int i = 0; i < 64; i++) {
-    shifts[i] = 64 - std::__popcount(kBishopRelevant[i]);
+  for (int i = 0; i < 64; ++i) {
+    shifts[i] = 64 - std::popcount(kBishopRelevant[i]);
   }
   return shifts;
 }

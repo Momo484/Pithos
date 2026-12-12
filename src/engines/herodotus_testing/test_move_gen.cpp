@@ -1,3 +1,4 @@
+#include <bit>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
@@ -31,22 +32,22 @@ TEST_CASE("MoveGen: starting position has 20 legal moves with expected splits",
   for (const Move& m : moves) {
     switch (m.piece) {
       case Piece::kPawn:
-        pawn_moves++;
+        ++pawn_moves;
         break;
       case Piece::kKnight:
-        knight_moves++;
+        ++knight_moves;
         break;
       case Piece::kBishop:
-        bishop_moves++;
+        ++bishop_moves;
         break;
       case Piece::kRook:
-        rook_moves++;
+        ++rook_moves;
         break;
       case Piece::kQueen:
-        queen_moves++;
+        ++queen_moves;
         break;
       case Piece::kKing:
-        king_moves++;
+        ++king_moves;
         break;
       default:
         break;
@@ -87,9 +88,9 @@ TEST_CASE("MoveGen: every legal move leaves the mover's king out of check",
       engine.MakeMove(m);
 
       // Both sides must have exactly one king afterwards.
-      REQUIRE(std::__popcount(
+      REQUIRE(std::popcount(
                   engine.piece_bitboard(Color::kWhite, Piece::kKing)) == 1);
-      REQUIRE(std::__popcount(
+      REQUIRE(std::popcount(
                   engine.piece_bitboard(Color::kBlack, Piece::kKing)) == 1);
 
       // The mover must not have left their own king in check.

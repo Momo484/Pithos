@@ -1,4 +1,5 @@
 #include <array>
+#include <bit>
 #include <initializer_list>
 
 #include <catch2/catch_test_macros.hpp>
@@ -71,7 +72,7 @@ TEST_CASE("MagicBitboards: attacks match ray-walk reference", "[magic]") {
   const std::array<Bitboard, 4> occupancies = {kEmptyBoard, kStartPosition,
                                                kCenterDense, kBackRanks};
 
-  for (int sq = 0; sq < Square::kNumSquares; sq++) {
+  for (int sq = 0; sq < Square::kNumSquares; ++sq) {
     for (Bitboard occ : occupancies) {
       INFO("square=" << sq << " occupancy=0x" << std::hex << occ);
       REQUIRE(magic_bitboards::bishop_attacks(sq, occ) ==
@@ -110,20 +111,28 @@ TEST_CASE("MagicBitboards: relevant occupancy masks have canonical size",
       {{12, 11, 11, 11, 11, 11, 11, 12}},
   }};
 
-  for (int sq = 0; sq < Square::kNumSquares; sq++) {
+  for (int sq = 0; sq < Square::kNumSquares; ++sq) {
     int rank = sq / 8;  // 0 = rank 1
     int file = sq % 8;
 
     INFO("square=" << sq);
-    REQUIRE(std::__popcount(magic_bitboards::kBishopRelevant[sq]) ==
+    REQUIRE(std::popcount(magic_bitboards::kBishopRelevant[sq]) ==
             canonical_bishop[rank][file]);
-    REQUIRE(std::__popcount(magic_bitboards::kRookRelevant[sq]) ==
+    REQUIRE(std::popcount(magic_bitboards::kRookRelevant[sq]) ==
             canonical_rook[rank][file]);
   }
 }
 
 TEST_CASE("MagicBitboards: rayCast stops at board edges", "[magic][raycast]") {
-  using namespace magic_bitboards;
+  using magic_bitboards::kEast;
+  using magic_bitboards::kNorth;
+  using magic_bitboards::kNorthEast;
+  using magic_bitboards::kNorthWest;
+  using magic_bitboards::kSouth;
+  using magic_bitboards::kSouthEast;
+  using magic_bitboards::kSouthWest;
+  using magic_bitboards::kWest;
+  using magic_bitboards::RayCast;
 
   // ── a1 (corner: only north, east and the NE diagonal survive) ──
   const Square a1{0, 0};
