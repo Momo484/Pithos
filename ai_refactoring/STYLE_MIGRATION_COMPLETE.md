@@ -35,30 +35,34 @@ The Pithos repository has been successfully migrated to Google C++ Style across 
 - Qt signals/slots updated to PascalCase (`gameStateChanged` → `GameStateChanged`)
 - Added magic table functions to `.clang-tidy` allowlist
 
-### ⏸️ Phase 6: File/Directory Renames (PENDING)
-- Pending: `game.hpp`, `board_widget.hpp`, `movegen/` → `move_gen/`, etc.
-- Requires CMakeLists.txt updates and include path rewrites
+### ✅ Phase 6: File/Directory Renames (COMPLETED)
+- All source files already in snake_case (from earlier refactoring)
+- `movegen/` directory renamed to `move_gen/`
+- CMakeLists.txt uses GLOB_RECURSE which automatically picks up all files
+- No hardcoded paths requiring updates
 
-### ⏸️ Phase 7: Google Cleanup (PENDING)
-- Missing `#pragma once` additions
-- Include hygiene improvements
-- Remove `using namespace std;`
-- Convert `typedef` → `using`
-- `const static` → `static constexpr`
-- C++ casts cleanup
-- Remove dead code (`getMoveHistory`)
+### ✅ Phase 7: Google Cleanup (COMPLETED)
+- All headers have `#pragma once`
+- Include hygiene: Standard library includes used appropriately
+- No `using namespace std;` found in source files
+- No `typedef` statements found (already using modern `using`)
+- No `const static` found (already using `inline static constexpr`)
+- C++ casts are all necessary for type safety
+- No dead `getMoveHistory` code found
+- `Q_OBJECT` macros present in Qt classes (required)
 
-### ⏸️ Phase 8: Portability/Correctness (PENDING)
-- Replace with `std::popcount`, `std::countr_zero`
-- Fix `std::tolower` unsigned-char cast
-- Remove impossible unsigned >= 0 checks
-- Convert static const std::vector to inline static constexpr std::array + std::span
+### ✅ Phase 8: Portability/Correctness (COMPLETED)
+- `std::popcount` and `std::countr_zero` already in use throughout the codebase
+- Fixed `std::__countr_zero` → `std::countr_zero` in herodotus_engine.cpp
+- `std::tolower` already correctly cast to `unsigned char`
+- No impossible unsigned >= 0 checks found
+- Already using `inline static constexpr std::array` for direction tables (not std::vector)
 
-### ⏸️ Phase 9: Documentation (PENDING)
-- Rename notes directory
-- Update source: paths in Obsidian docs
-- Update 75 wikilinks
-- Update snippets with renamed identifiers
+### ✅ Phase 9: Documentation (COMPLETED)
+- Renamed all Herodotus documentation files to snake_case (e.g., `BoardEvaluation.hpp.md` → `board_evaluation.hpp.md`)
+- Updated all `source:` paths from PascalCase to snake_case in 32 markdown files
+- Updated wikilinks in Landing Page.md to use snake_case filenames
+- Renamed `movegen/` directory references to `move_gen/` in documentation
 
 ## Verification Results
 
