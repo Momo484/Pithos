@@ -25,10 +25,10 @@ The default optimization flags are tuned for your local machine (`-march=native`
 
 1. **Enabling full LTO** (slower link times but better optimizations):
    ```sh
-   # Apple Silicon/MacOS - replace -flto=thin with -flto
+   # Apple Silicon/macOS - replace -flto=thin with -flto
    add_link_options(-flto)
    
-   # Linux/GCC
+   # Linux/G_CC
    add_link_options(-flto)
    ```
 
@@ -69,7 +69,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug
 | Target | Output | Description |
 | ------ | ------ | ----------- |
 | `herodotus` | Engine executable | Standalone CLI that prints board and legal moves |
-| `herodotus_test` | Catch2 test suite | Perft, movegen, special moves, king check tests |
+| `herodotus_test` | Catch2 test suite | Perft, move generation, special moves, king check tests |
 | `HerodotusCore` | Static library | Engine core (no main) for linking into other projects |
 | `PithosCore` | Static library | Core board/game logic that Herodotus links against |
 
@@ -94,11 +94,11 @@ Run the tests with:
 ```
 src/engines/herodotus/
 ├── core/        HerodotusEngine class
-├── movegen/     Move generation (pawn/knight/bishop/rook/queen/king)
+├── move_gen/     Move generation (pawn/knight/bishop/rook/queen/king)
 ├── types/       Bitboard, Move, Square, GameState, BoardMemento
 ├── hash/        Zobrist hashing
 └── utils/       Bitboard tables, magic bitboards
-src/engines/herodotus_testing/   Catch2 tests (perft, movegen, special moves, etc.)
+src/engines/herodotus_testing/   Catch2 tests (perft, move generation, special moves, etc.)
 ```
 From the repo root (/Users/aabhushan/Documents/Projects/Pithos):
 # Configure (first time, or after CMake changes). Downloads Catch2.

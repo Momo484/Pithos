@@ -1,0 +1,31 @@
+Checks: '-*,readability-identifier-naming'
+HeaderFilterRegex: '^.*/src/(backend|engines|frontend)/.*\.(hpp|h)$'
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantPrefix: 'k'
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(main|all_pieces|bishop_attacks|black_pieces|board_fen|captured_piece_symbol|castling_hash|castling_rights|en_passant_hash|ep_target|from|game_state|history_size|is_king_checked|is_valid|is_valid_square|is_white|is_white_turn|legal_destinations|legal_moves|mailbox|move_history|piece_at|piece_bitboard|piece_hash|piece_index|promotion_piece|queen_attacks|result|rook_attacks|set_ep_target|sliding_moves|square|symbol|to|to_move_hash|type|white_pieces|zobrist_hash)$'
+  readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.MethodIgnoredRegexp: '^(all_pieces|bishop_attacks|black_pieces|board_fen|captured_piece_symbol|castling_hash|castling_rights|en_passant_hash|ep_target|from|game_state|history_size|is_king_checked|is_valid|is_valid_square|is_white|is_white_turn|legal_destinations|legal_moves|mailbox|move_history|piece_at|piece_bitboard|piece_hash|piece_index|promotion_piece|queen_attacks|result|rook_attacks|set_ep_target|sliding_moves|square|symbol|to|to_move_hash|type|white_pieces|zobrist_hash)$'
+  readability-identifier-naming.VirtualMethodCase: CamelCase
+  readability-identifier-naming.VirtualMethodIgnoredRegexp: '^(legal_moves|keyPressEvent|mouseMoveEvent|mousePressEvent|mouseReleaseEvent|paintEvent|sizeHint)$'
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: '_'
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberSuffix: '_'
+  readability-identifier-naming.PublicMemberCase: lower_case
+  readability-identifier-naming.LocalVariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.GlobalVariableCase: lower_case
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: 'k'
+  readability-identifier-naming.GlobalConstantCase: CamelCase
+  readability-identifier-naming.GlobalConstantPrefix: 'k'
+  readability-identifier-naming.ClassConstantCase: CamelCase
+  readability-identifier-naming.ClassConstantPrefix: 'k'

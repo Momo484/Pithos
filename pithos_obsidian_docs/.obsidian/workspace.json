@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Herodotus/Getting Started.md",
+                "file": "Herodotus/movegen/king_moves.cpp.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Getting Started"
+              "title": "king_moves.cpp"
             }
           }
         ]
@@ -190,13 +190,19 @@
   },
   "active": "3350cd787dfb96b3",
   "lastOpenFiles": [
+    "Herodotus/movegen/king_moves.hpp.md",
+    "Herodotus/movegen/pawn_moves.cpp.md",
+    "Herodotus/movegen/queen_moves.hpp.md",
+    "Herodotus/utils/bitboard_tables.hpp.md",
+    "Herodotus/utils/magic_bitboards_(ai_refactor).md",
+    "Herodotus/Getting Started.md",
     "Herodotus/board_evaluation/BoardEvaluation.hpp.md",
     "Herodotus/board_evaluation/BoardEvaluation.cpp.md",
+    "Herodotus/board_evaluation",
     "Herodotus/movegen/RookMoves hpp.md",
     "Herodotus/movegen/KnightMoves hpp.md",
     "Herodotus/movegen/KnightMoves cpp.md",
     "Herodotus/movegen/BishopMoves hpp.md",
-    "Herodotus/Getting Started.md",
     "Herodotus/utils/MagicBitboards hpp.md",
     "Herodotus/utils/BitboardTables hpp.md",
     "Herodotus/types/Bitboard hpp.md",
@@ -204,7 +210,6 @@
     "Herodotus/hash/ZobristHash hpp.md",
     "Herodotus/hash/ZobristHash cpp.md",
     "Herodotus/core/HerodotusEngine cpp.md",
-    "Herodotus/board_evaluation",
     "Untitled",
     "Herodotus/Landing Page.md",
     "Herodotus/main cpp.md",
@@ -213,11 +218,6 @@
     "Herodotus/utils/BitboardTables cpp.md",
     "Herodotus/movegen/BishopMoves cpp.md",
     "Herodotus/movegen/QueenMoves cpp.md",
-    "Herodotus/movegen/QueenMoves hpp.md",
-    "Herodotus/movegen/RookMoves cpp.md",
-    "Herodotus/movegen/PawnMoves hpp.md",
-    "Herodotus/movegen/PawnMoves cpp.md",
-    "Herodotus/movegen/MoveGen cpp.md",
     "Pasted image 20261018204236.png",
     "Pasted image 20261018204230.png",
     "Herodotus/utils",

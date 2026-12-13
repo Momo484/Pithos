@@ -1,74 +1,85 @@
-#include <catch2/catch_test_macros.hpp>
-#include "../herodotus/core/HerodotusEngine.hpp"
-#include "../herodotus/types/Move.hpp"
-
 #include <string>
 #include <vector>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "../herodotus/core/herodotus_engine.hpp"
+#include "../herodotus/types/move.hpp"
 
 namespace {
 
 struct StateSnapshot {
-  Bitboard pieces[Color::NUM_COLORS][Piece::NUM_PIECES];
+  Bitboard pieces[Color::kNumColors][Piece::kNumPieces];
   Mailbox mailbox;
-  GameState gameState;
-  uint64_t zobristHash = 0;
-  size_t historySize = 0;
+  GameState game_state;
+  uint64_t zobrist_hash = 0;
+  size_t history_size = 0;
 };
 
-StateSnapshot snapshot(const HerodotusEngine &e) {
+StateSnapshot Snapshot(const HerodotusEngine& e) {
   StateSnapshot s;
-  for (int c = 0; c < Color::NUM_COLORS; c++) {
-    for (int p = 0; p < Piece::NUM_PIECES; p++) {
+  for (int c = 0; c < Color::kNumColors; ++c) {
+    for (int p = 0; p < Piece::kNumPieces; ++p) {
       s.pieces[c][p] =
-          e.getPieceBitboard(static_cast<Color>(c), static_cast<Piece>(p));
+          e.piece_bitboard(static_cast<Color>(c), static_cast<Piece>(p));
     }
   }
-  s.mailbox = e.getMailbox();
-  s.gameState = e.getGameState();
-  s.zobristHash = e.getZobristHash();
-  s.historySize = e.getHistorySize();
+  s.mailbox = e.mailbox();
+  s.game_state = e.game_state();
+  s.zobrist_hash = e.zobrist_hash();
+  s.history_size = e.history_size();
   return s;
 }
 
 // Returns a description of the first differing field, or "" if identical.
-std::string firstMismatch(const StateSnapshot &a, const StateSnapshot &b) {
-  for (int c = 0; c < Color::NUM_COLORS; c++) {
-    for (int p = 0; p < Piece::NUM_PIECES; p++) {
+std::string FirstMismatch(const StateSnapshot& a, const StateSnapshot& b) {
+  for (int c = 0; c < Color::kNumColors; ++c) {
+    for (int p = 0; p < Piece::kNumPieces; ++p) {
       if (a.pieces[c][p] != b.pieces[c][p]) {
         return "bitboard color=" + std::to_string(c) +
                " piece=" + std::to_string(p);
       }
     }
   }
-  if (a.mailbox != b.mailbox)
+  if (a.mailbox != b.mailbox) {
     return "mailbox";
-  if (a.gameState.activeColor != b.gameState.activeColor)
+  }
+  if (a.game_state.active_color != b.game_state.active_color) {
     return "activeColor";
-  if (a.gameState.castlingRights != b.gameState.castlingRights)
+  }
+  if (a.game_state.castling_rights != b.game_state.castling_rights) {
     return "castlingRights";
-  if (a.gameState.halfMoveClock != b.gameState.halfMoveClock)
+  }
+  if (a.game_state.half_move_clock != b.game_state.half_move_clock) {
     return "halfMoveClock";
-  if (a.gameState.fullMoveNumber != b.gameState.fullMoveNumber)
+  }
+  if (a.game_state.full_move_number != b.game_state.full_move_number) {
     return "fullMoveNumber";
-  if (a.gameState.enPassant != b.gameState.enPassant)
+  }
+  if (a.game_state.en_passant != b.game_state.en_passant) {
     return "enPassant";
-  if (a.zobristHash != b.zobristHash)
+  }
+  if (a.zobrist_hash != b.zobrist_hash) {
     return "zobristHash";
-  if (a.historySize != b.historySize)
+  }
+  if (a.history_size != b.history_size) {
     return "historySize";
+  }
   return "";
 }
 
-bool movesEqual(const std::vector<Move> &a, const std::vector<Move> &b) {
-  if (a.size() != b.size())
+bool MovesEqual(const std::vector<Move>& a, const std::vector<Move>& b) {
+  if (a.size() != b.size()) {
     return false;
-  for (size_t i = 0; i < a.size(); i++) {
-    const Move &x = a[i];
-    const Move &y = b[i];
+  }
+  for (size_t i = 0; i < a.size(); ++i) {
+    const Move& x = a[i];
+    const Move& y = b[i];
     if (x.color != y.color || x.piece != y.piece || x.from != y.from ||
         x.to != y.to || x.captured != y.captured ||
-        x.promotion != y.promotion || x.isEnPassant != y.isEnPassant ||
-        x.isCastling != y.isCastling || x.isPawnDoublePush != y.isPawnDoublePush) {
+        x.promotion != y.promotion || x.is_en_passant != y.is_en_passant ||
+        x.is_castling != y.is_castling ||
+        x.is_pawn_double_push != y.is_pawn_double_push) {
       return false;
     }
   }
@@ -80,7 +91,7 @@ struct TestPosition {
   std::string fen;
 };
 
-const std::vector<TestPosition> TEST_POSITIONS = {
+const std::vector<TestPosition> kTestPositions = {
     {"starting position", ""},
     {"kiwipete",
      "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"},
@@ -92,43 +103,43 @@ const std::vector<TestPosition> TEST_POSITIONS = {
     {"black to move", "8/8/8/8/8/8/5k2/4K2R b K - 0 1"},
 };
 
-} // namespace
+}  // namespace
 
-TEST_CASE("makeMove + undoMove restore the full engine state",
-          "[makeundo]") {
-  for (const TestPosition &pos : TEST_POSITIONS) {
+TEST_CASE("makeMove + undoMove restore the full engine state", "[makeundo]") {
+  for (const TestPosition& pos : kTestPositions) {
     INFO("position: " << pos.name);
 
     HerodotusEngine engine;
     if (pos.fen.empty()) {
-      engine.initialise();
+      engine.Initialise();
     } else {
-      engine.loadFEN(pos.fen);
+      engine.LoadFen(pos.fen);
     }
 
-    const StateSnapshot before = snapshot(engine);
-    const std::vector<Move> originalMoves = engine.generateAllLegalMoves();
+    const StateSnapshot before = Snapshot(engine);
+    const std::vector<Move> original_moves = engine.GenerateAllLegalMoves();
 
-    REQUIRE_FALSE(originalMoves.empty());
+    REQUIRE_FALSE(original_moves.empty());
 
-    for (const Move &move : originalMoves) {
-      INFO("position: " << pos.name << " | move from=" << (int)move.from.rank
-                        << "," << (int)move.from.file << " to="
-                        << (int)move.to.rank << "," << (int)move.to.file
-                        << " ep=" << move.isEnPassant
-                        << " castle=" << move.isCastling
+    for (const Move& move : original_moves) {
+      INFO("position: " << pos.name
+                        << " | move from=" << static_cast<int>(move.from.rank)
+                        << "," << static_cast<int>(move.from.file)
+                        << " to=" << static_cast<int>(move.to.rank) << ","
+                        << static_cast<int>(move.to.file) << " ep="
+                        << move.is_en_passant << " castle=" << move.is_castling
                         << " promo=" << move.promotion.has_value());
 
-      engine.makeMove(move);
-      engine.undoMove();
+      engine.MakeMove(move);
+      engine.UndoMove();
 
-      const StateSnapshot after = snapshot(engine);
-      const std::string diff = firstMismatch(before, after);
+      const StateSnapshot after = Snapshot(engine);
+      const std::string diff = FirstMismatch(before, after);
       INFO("mismatch field: " << diff);
       REQUIRE(diff.empty());
 
       // Behavioral check: the same legal moves must be generated again.
-      REQUIRE(movesEqual(engine.generateAllLegalMoves(), originalMoves));
+      REQUIRE(MovesEqual(engine.GenerateAllLegalMoves(), original_moves));
     }
   }
 }

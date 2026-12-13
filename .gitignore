@@ -42,3 +42,7 @@
 
 # build 
 build/
+
+# Editor / tooling artifacts
+.cache/
+.DS_Store
