@@ -84,8 +84,8 @@ Successfully completed the migration of the Pithos repository to Google C++ Styl
 8. `495fae8` - Document Google C++ style migration completion
 9. `6d309d9` - Mark all migration phases as complete
 10. `772c692` - Add final migration summary
-11. Follow-up audit: correct `kKnightAttacks`, finish documentation cleanup,
-    and add `OVERVIEW.md`
+11. `5bd620a` - Correct knight attack table name (`kKnightAttacks`)
+12. `0276f65` - Finish Obsidian documentation cleanup and add `OVERVIEW.md`
 
 ## Key Changes Made
 1. **Accessor Naming**: All `get*/set*/is*` -> snake_case (except Qt overrides)
