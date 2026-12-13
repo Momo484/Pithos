@@ -17,7 +17,7 @@ void GenerateKnightMoves(const PositionBitboards& pieces,
   while (knight_bb) {
     int index = std::countr_zero(knight_bb);
     // Every square this knight can attack, straight from the precomputed table.
-    Bitboard attacks = bitboard_tables::kNightAttacks[index];
+    Bitboard attacks = bitboard_tables::kKnightAttacks[index];
     attacks &= ~friendly;
     Bitboard captures = attacks & enemy;
     Bitboard moves = attacks & ~enemy;

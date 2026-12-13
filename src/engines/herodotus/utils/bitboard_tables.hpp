@@ -82,7 +82,7 @@ constexpr std::array<Bitboard, Square::kNumSquares> GenerateKnightAttacks() {
 }
 
 // The generated table in use throughout move generation.
-inline constexpr auto kNightAttacks = GenerateKnightAttacks();
+inline constexpr auto kKnightAttacks = GenerateKnightAttacks();
 
 // Precomputed king attack table [square_index -> attacked squares bitmask].
 // Generate all 8 pseudo-legal king moves.

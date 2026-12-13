@@ -90,7 +90,7 @@ bool is_king_checked(HerodotusEngine& engine, Color side) {
   // Knight threats: the king's own attack table works here, since knight
   // attacks are symmetric.
   Bitboard knight_threats =
-      bitboard_tables::kNightAttacks[king_idx] & ~friendly;
+      bitboard_tables::kKnightAttacks[king_idx] & ~friendly;
   while (knight_threats) {
     int threat_idx = std::countr_zero(knight_threats);
     if (engine.mailbox_[threat_idx] == Piece::kKnight) {
