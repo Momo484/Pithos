@@ -1,7 +1,7 @@
 # Google C++ Style Migration - Final Summary
 
 ## Overview
-Successfully completed the migration of the Pithos repository to Google C++ Style across all source files and documentation. All phases (1-10) have been completed or verified as already correct.
+Successfully completed the migration of the Pithos repository to Google C++ Style across all source files and documentation. All phases have been completed or verified as already correct. See `OVERVIEW.md` for a one-page summary and `STYLE_MIGRATION_COMPLETE.md` for phase details.
 
 ## Completed Phases
 
@@ -60,17 +60,17 @@ Successfully completed the migration of the Pithos repository to Google C++ Styl
 
 ### Test Suite
 ```
-✓ backend_tests: 5 assertions
-✓ herodotus_test ~[perft]: 1606 assertions (27 test cases)
-✓ herodoutus_test [perft]: 18 assertions (4 test cases)
+✓ backend_tests: 5 assertions (1 test case)
+✓ herodotus_test: 1624 assertions (31 test cases)
 ✓ perft depth 5: 4,865,609 nodes (unchanged from baseline)
 ```
 
 ### Tooling Verification
 ```
 ✓ clang-format --dry-run --Werror: Zero issues
-✓ clang-tidy readability-identifier-naming: Zero warnings
+✓ clang-tidy readability-identifier-naming: Zero warnings (37 src TUs)
 ✓ grep gates: No old identifiers or patterns
+✓ Obsidian wikilinks, image links and source: paths resolve
 ```
 
 ## Git Commits
@@ -83,13 +83,16 @@ Successfully completed the migration of the Pithos repository to Google C++ Styl
 7. `0bfda33` - Update Obsidian documentation to snake_case (Phase 9)
 8. `495fae8` - Document Google C++ style migration completion
 9. `6d309d9` - Mark all migration phases as complete
+10. `772c692` - Add final migration summary
+11. Follow-up audit: correct `kKnightAttacks`, finish documentation cleanup,
+    and add `OVERVIEW.md`
 
 ## Key Changes Made
-1. **Accessor Naming**: All `get*/set*/is*` → snake_case (except Qt overrides)
-2. **Qt Signals/Slots**: PascalCase (`gameStateChanged` → `GameStateChanged`)
+1. **Accessor Naming**: All `get*/set*/is*` -> snake_case (except Qt overrides)
+2. **Qt Signals/Slots**: PascalCase (`gameStateChanged` -> `GameStateChanged`)
 3. **Magic Tables**: Added to clang-tidy allowlist
-4. **Documentation**: 35 files renamed, all source paths updated
-5. **Portability**: Fixed `__countr_zero` → `countr_zero`
+4. **Documentation**: notes renamed to snake_case, `source:` paths and wikilinks updated
+5. **Portability**: Replaced compiler builtins with `<bit>` (`std::popcount`, `std::countr_zero`)
 
 ## Build Commands
 ```bash
@@ -99,8 +102,7 @@ cmake --build build
 
 # Run tests
 ./build/backend_tests                    # 5 assertions ✓
-./build/herodotus_test "~[perft]"       # 1606 assertions ✓
-./build/herodotus_test "[perft]"        # 18 assertions ✓
+./build/herodotus_test                   # 1624 assertions in 31 cases ✓
 ```
 
 ## Notes

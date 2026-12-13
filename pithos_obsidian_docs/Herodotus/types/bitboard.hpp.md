@@ -23,13 +23,13 @@ Allows us to call `uint64_t` a `Bitboard` across the engine.
 
 ### Constants
 
-- `EMPTY_BOARD` — As it sounds: no squares set.
-- `FULL_BOARD` — As it sounds: all 64 squares set.
+- `kEmptyBoard` — As it sounds: no squares set.
+- `kFullBoard` — As it sounds: all 64 squares set.
 
 ### Rank Masks
 
 ```cpp
-RANK_1, RANK_2, RANK_3, RANK_4, RANK_5, RANK_6, RANK_7, RANK_8
+kRank1, kRank2, kRank3, kRank4, kRank5, kRank6, kRank7, kRank8
 ```
 
 Masks covering one row (8 squares) each.
@@ -37,7 +37,7 @@ Masks covering one row (8 squares) each.
 ### File Masks
 
 ```cpp
-FILE_A, FILE_B, FILE_C, FILE_D, FILE_E, FILE_F, FILE_G, FILE_H
+kFileA, kFileB, kFileC, kFileD, kFileE, kFileF, kFileG, kFileH
 ```
 
 Masks covering one column (8 squares) each.

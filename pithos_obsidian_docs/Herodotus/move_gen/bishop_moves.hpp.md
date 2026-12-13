@@ -1,6 +1,6 @@
 ---
 module: Herodotus
-section: movegen
+section: move_gen
 source: src/engines/herodotus/move_gen/bishop_moves.hpp
 status: documented
 ---
@@ -13,10 +13,10 @@ This file contains the function prototype for generating all possible bishop mov
 
 ## Structure
 
-### `generateBishopMoves`
+### `GenerateBishopMoves`
 
 ```cpp
-void generateBishopMoves(
+void GenerateBishopMoves(
     const PositionBitboards &pieces,      // Bitboard representation of all pieces on the board
     const Mailbox &mailbox,                // Stores piece information per square (for captured piece)
     Bitboard friendly,                     // Bitboard of friendly pieces (excluded from moves)
@@ -28,9 +28,9 @@ void generateBishopMoves(
 
 **Purpose:** Iterates through all bishops of the specified color and generates all legal moves by using magic bitboard hashing to compute diagonal attacks, then filtering out friendly pieces and capturing enemy pieces.
 
-See [[BishopMoves cpp]] for implementation details.
+See [[bishop_moves.cpp]] for implementation details.
 
 ## Design notes
 
-- The mailbox is in the signature for captures — `mailbox[captureIdx]` gives the captured piece type in O(1) rather than scanning the enemy bitboards. Everything else is passed as plain bitboards, so this file has no dependency on the engine class.
-- As a slider, the bishop has no fixed attack table — what it can reach depends on the blockers in front of it. Attacks go through the magic bitboard tables in [[MagicBitboards hpp]] instead, indexed by a hash of the occupancy.
+- The mailbox is in the signature for captures — `mailbox[capture_idx]` gives the captured piece type in O(1) rather than scanning the enemy bitboards. Everything else is passed as plain bitboards, so this file has no dependency on the engine class.
+- As a slider, the bishop has no fixed attack table — what it can reach depends on the blockers in front of it. Attacks go through the magic bitboard tables in [[magic_bitboards.hpp]] instead, indexed by a hash of the occupancy.

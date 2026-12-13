@@ -1,6 +1,6 @@
 ---
 module: Herodotus
-section: movegen
+section: move_gen
 source: src/engines/herodotus/move_gen/pawn_moves.hpp
 status: documented
 ---
@@ -13,10 +13,10 @@ This file contains the function prototype for generating all possible pawn moves
 
 ## Structure
 
-### `generatePawnMoves`
+### `GeneratePawnMoves`
 
 ```cpp
-void generatePawnMoves(
+void GeneratePawnMoves(
     const PositionBitboards &pieces,      // Bitboard representation of all pieces on the board
     const Mailbox &mailbox,                // Stores piece information per square (for captured piece)
     Bitboard friendly,                     // Bitboard of friendly pieces (excluded from moves)
@@ -35,7 +35,7 @@ void generatePawnMoves(
 - Promotions when reaching the opposite end of the board
 - En passant captures when applicable
 
-See [[PawnMoves cpp]] for implementation details.
+See [[pawn_moves.cpp]] for implementation details.
 
 ## Design notes
 

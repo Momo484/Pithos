@@ -1,6 +1,6 @@
 ---
 module: Herodotus
-section: movegen
+section: move_gen
 source: src/engines/herodotus/move_gen/move_gen.hpp
 status: documented
 ---
@@ -9,18 +9,18 @@ status: documented
 
 ## Overview
 
-This file simply prototypes the most important move generation functions. They live in the `MoveGen` namespace, forward declaring the Herodotus Engine class from [[HerodotusEngine hpp]] rather than including it.
+This file simply prototypes the most important move generation functions. They live in the `move_gen` namespace, forward declaring the Herodotus Engine class from [[herodotus_engine.hpp]] rather than including it.
 
 ## Structure
 
 This file contains 4 function prototypes:
 
-- `generatePseudoLegalMoves` — Generates all pseudo-legal moves for the current position
-- `isKingChecked` — Determines if a king of the specified color is under attack
-- `pseudoToLegalMoves` — Filters pseudo-legal moves to only legal moves
-- `validateMove` — Checks if a specific move is valid
+- `GeneratePseudoLegalMoves` — Generates all pseudo-legal moves for the current position
+- `is_king_checked` — Determines if a king of the specified color is under attack
+- `PseudoToLegalMoves` — Filters pseudo-legal moves to only legal moves
+- `ValidateMove` — Checks if a specific move is valid
 
-All functions are explained in [[MoveGen cpp]].
+All functions are explained in [[move_gen.cpp]].
 
 ## Design notes
 

@@ -5,7 +5,7 @@ source: src/engines/herodotus/main.cpp
 status: stub
 ---
 
-# main cpp
+# main.cpp
 
 ## Overview
 

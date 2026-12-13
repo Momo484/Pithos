@@ -25,6 +25,6 @@ Each of the three helper bitboards are first declared as `constexpr` (specifies 
 
 Generating the bitboard at compile time ensures that unnecessary time is not spent at startup generating these bitboards, but also we do not have to hard code each possible combination for 64² possibilities. Furthermore, these expressions are written and declared in the hpp file directly because the compiler needs to see their full definition at compile time, rather than being hidden in the cpp file.
 
-## Todo/N_ote
+## Todo/Note
 
-Also, I feel that there is some redundancy between these helpers and some of the inline helper found in [[MagicBitboards hpp]], as square between are not used as they should be.
+Also, I feel that there is some redundancy between these helpers and some of the inline helper found in [[magic_bitboards.hpp]], as square between are not used as they should be.

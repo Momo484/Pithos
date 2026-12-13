@@ -20,51 +20,56 @@ enum RayDirection { /* north, east, south-west, etc. */ };
 This enum provides the necessary bitshifts required to move a bit in a direction (north, east, south-west...). Left shifts are represented as positive integers, and right shift is negative.
 
 ```cpp
-constexpr Bitboard rayCast(Square start, RayDirection dir, Bitboard blockers = 0ULL)
+constexpr Bitboard RayCast(Square start, RayDirection dir, Bitboard blockers = 0ULL)
 ```
 
 This function casts a ray from a start square in the direction (see enum above) specified. It was updated in a later version to accept blockers, in which case it stops after meeting the first blocked bit. Note that it still places a bit on the blocked square, so as to allow for attacks if necessary. `0ULL` acts as no blockers (duh!).
 
 ```cpp
-constexpr std::array<Bitboard, Square::NumSquares> generate_Relevant<RayDirection>();
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateRookRelevant();
+constexpr std::array<Bitboard, Square::kNumSquares> GenerateBishopRelevant();
 ```
 
 There are two versions of this generator function, one for bishop (diagonal) and one for rooks (straight). This generates an array that, for each of the 64 squares, ray casts in the directions required by the piece, stopping at the final step. This allows us to have immediate masking of "relevant" squares for attacks. This is also why the final step is not included.
 
 ```cpp
-constexpr auto _Relevant;
+constexpr auto kRookRelevant = GenerateRookRelevant();
+constexpr auto kBishopRelevant = GenerateBishopRelevant();
 ```
 
 This is the actual array declaration. It is constexpr like its generator function to ensure that it is generated during compile time, and does not contribute to the startup costs of the engine. Otherwise it could have been hardcoded — this is simpler and less ugly, but leads to slightly longer compilation times.
 
 ```cpp
-constexpr std::array<int, Square::NUM_SQUARES> generate_Shifts<RayDirection>();
+constexpr std::array<int, Square::kNumSquares> GenerateRookShifts();
+constexpr std::array<int, Square::kNumSquares> GenerateBishopShifts();
 ```
 
-Again there are two versions of this function, for the respective pieces. This generator finds the bit shift required for finding the significant bits after the magic number is applied to the relevant blockers: `((occupancy & rookRelevant[index]) * ROOK_MAGICS[index]) >> rookShifts[index]`, seen in rookShifts. It works by counting the number of ones in the relevant blocker array for each square and returning 64 - that number to determine the right shift amount.
+Again there are two versions of this function, for the respective pieces. This generator finds the bit shift required for finding the significant bits after the magic number is applied to the relevant blockers: `((occupancy & kRookRelevant[index]) * kRookMagics[index]) >> kRookShifts[index]`, seen in kRookShifts. It works by counting the number of ones in the relevant blocker array for each square and returning 64 - that number to determine the right shift amount.
 
 ```cpp
-constexpr auto _shifts;
+constexpr auto kRookShifts = GenerateRookShifts();
+constexpr auto kBishopShifts = GenerateBishopShifts();
 ```
 
-This is the actual array declaration, constexpr for the same reason as the `_relevant` arrays.
+This is the actual array declaration, constexpr for the same reason as the `kRookRelevant` / `kBishopRelevant` arrays.
 
 ### Function Prototypes
 
-The file also contains the following function prototypes, their explanations can be found in [[MagicBitboards cpp]]:
+The file also contains the following function prototypes, their explanations can be found in [[magic_bitboards.cpp]]:
 
-- `void initMagicBitboards()`
-- `Bitboard getRookAttacks(int index, Bitboard occupancy)`
-- `Bitboard getBishopAttacks(int index, Bitboard occupancy)`
-- `Bitboard getQueenAttacks(int index, Bitboard occupancy)`
-- `Bitboard generateRookAttacks(Square start, Bitboard blockers)`
-- `Bitboard generateBishopAttacks(Square start, Bitboard blockers)`
-- `uint64_t findRookMagic(Square square)`
-- `uint64_t findBishopMagic(Square square)`
+- `void InitMagicBitboards()`
+- `Bitboard rook_attacks(int index, Bitboard occupancy)`
+- `Bitboard bishop_attacks(int index, Bitboard occupancy)`
+- `Bitboard queen_attacks(int index, Bitboard occupancy)`
+- `Bitboard GenerateRookAttacks(Square start, Bitboard blockers)`
+- `Bitboard GenerateBishopAttacks(Square start, Bitboard blockers)`
+- `uint64_t FindRookMagic(Square square)`
+- `uint64_t FindBishopMagic(Square square)`
 
 
 ```cpp
-constexpr std::array<Bitboard, Square::NUM_SQUARES> _MAGICS[];
+constexpr std::array<Bitboard, Square::kNumSquares> kRookMagics;
+constexpr std::array<Bitboard, Square::kNumSquares> kBishopMagics;
 ```
 
 These are the hardcoded magic numbers for both bishops and rooks. These magic numbers are generated in `generate_magics.cpp` and were copied in.
@@ -81,8 +86,8 @@ https://rhysre.net/fast-chess-move-generation-with-magic-bitboards.html
 
 The general idea is to map a masked blockers bitboard to an attack set.
 
-![Diagram 1](../../pithos_obsidian_docs/H_erodotus/P_asted%20image%2020261018204230.png)
-![Diagram 2](../../pithos_obsidian_docs/H_erodotus/P_asted%20image%2020261018204236.png)
+![Diagram 1](../../Pasted%20image%2020261018204230.png)
+![Diagram 2](../../Pasted%20image%2020261018204236.png)
 
 What the magic number does is move the masked blocker numbers to the top 10 bits, and so when we right shift by 54 we get only the top 10 bits, which can then be used as a unique index into our table.
 
@@ -110,15 +115,15 @@ By this logic our implementation plan is to:
    1. Loop through all 64 squares
    2. For each square loop through all 2^N blocker combinations
    3. Use hardcoded magic number to calculate the magic index
-   4. Store the pre-calculated attack bitboard onto the array: `_attacks[square][magic_index] = brute_force_attack`.
+   4. Store the pre-calculated attack bitboard onto the array: `rook_attack_table[square][idx] = attack` (and the bishop equivalent).
 
 When I finish 3., I'll run them on main (or a separate executable for cleaner code), then paste them in as hardcoded tables.
 
 So far I have:
-- Finished the generate relevant masks functions and assigned their corresponding arrays. In doing so, I have made a direction enum and rayCast function which required changes to many of the Square functions to constexpr.
+- Finished the generate relevant masks functions and assigned their corresponding arrays. In doing so, I have made a direction enum and RayCast function which required changes to many of the Square functions to constexpr.
 - Finished the naive move generation functions.
 - Created constexpr shifts, for quick lookup of right shift amounts at each square to find the correct index into the attack tables.
 - Finished making getters for bishop and rook attacks.
-- Finished making `initMagicBitboards`.
+- Finished making `InitMagicBitboards`.
 
 Completely finished.

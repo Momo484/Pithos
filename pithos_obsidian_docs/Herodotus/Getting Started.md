@@ -25,7 +25,7 @@ The default optimization flags are tuned for your local machine (`-march=native`
 
 1. **Enabling full LTO** (slower link times but better optimizations):
    ```sh
-   # Apple Silicon/M_acOS - replace -flto=thin with -flto
+   # Apple Silicon/macOS - replace -flto=thin with -flto
    add_link_options(-flto)
    
    # Linux/G_CC
@@ -34,7 +34,7 @@ The default optimization flags are tuned for your local machine (`-march=native`
 
 2. **Adding vectorization hints** (if your compiler supports it):
    ```sh
-   add_compile_options(-mvectorize-all-loop-carries)  # GCC/C_lang specific
+   add_compile_options(-mvectorize-all-loop-carries)  # GCC/Clang specific
    ```
 
 3. **Using PGO (Profile-Guided Optimization)** for search workloads:
@@ -69,7 +69,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug
 | Target | Output | Description |
 | ------ | ------ | ----------- |
 | `herodotus` | Engine executable | Standalone CLI that prints board and legal moves |
-| `herodotus_test` | Catch2 test suite | Perft, movegen, special moves, king check tests |
+| `herodotus_test` | Catch2 test suite | Perft, move generation, special moves, king check tests |
 | `HerodotusCore` | Static library | Engine core (no main) for linking into other projects |
 | `PithosCore` | Static library | Core board/game logic that Herodotus links against |
 
@@ -98,9 +98,9 @@ src/engines/herodotus/
 ├── types/       Bitboard, Move, Square, GameState, BoardMemento
 ├── hash/        Zobrist hashing
 └── utils/       Bitboard tables, magic bitboards
-src/engines/herodotus_testing/   Catch2 tests (perft, movegen, special moves, etc.)
+src/engines/herodotus_testing/   Catch2 tests (perft, move generation, special moves, etc.)
 ```
-From the repo root (/U_sers/aabhushan/D_ocuments/P_rojects/P_ithos):
+From the repo root (/Users/aabhushan/Documents/Projects/Pithos):
 # Configure (first time, or after CMake changes). Downloads Catch2.
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 

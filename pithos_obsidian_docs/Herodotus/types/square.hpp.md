@@ -24,16 +24,16 @@ struct Square {
 
 ### Methods
 
-- `bool isValid()` — Checks both coordinates are within [0, 7].
+- `bool is_valid()` — Checks both coordinates are within [0, 7].
 - `operator==` / `operator!=` — Coordinate-wise comparison.
-- `Bitboard squareToU64()` — Converts the square to its bitboard representation (a single bit set); returns 0 if the square is invalid.
-- `static Square fromIndex(int index)` — Converts a linear bit index [0, 63] back to a square.
-- `static Square fromIndex(Bitboard bb)` — Convenience overload that takes the square of the lowest set bit (via `__builtin_ctzll`).
+- `Bitboard SquareToU64()` — Converts the square to its bitboard representation (a single bit set); returns 0 if the square is invalid.
+- `static Square FromIndex(int index)` — Converts a linear bit index [0, 63] back to a square.
+- `static Square FromIndex(Bitboard bb)` — Convenience overload that takes the square of the lowest set bit (via `std::countr_zero`).
 
 ### Additional
 
 - `SquareHash` — A hash function so squares can be used in unordered containers.
-- `constexpr uint8_t NUM_SQUARES = 64;` — Total number of squares on the board.
+- `constexpr uint8_t kNumSquares = 64;` — Total number of squares on the board.
 
 ## Design notes
 

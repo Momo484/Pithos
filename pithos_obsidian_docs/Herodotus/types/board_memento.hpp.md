@@ -27,4 +27,4 @@ Just the two fields above; no methods or extra logic.
 
 ## Design notes
 
-`BoardMemento` is used to hold the move history of a chess game (the engine keeps a stack of them), which is critical for correctly restoring a previous game state — see `makeMove`/`undoMove` in the core engine. Note the struct is already comment-free in the source; see [[Move hpp]] and [[GameState hpp]] for what the two fields contain.
+`BoardMemento` is used to hold the move history of a chess game (the engine keeps a stack of them), which is critical for correctly restoring a previous game state — see `MakeMove`/`UndoMove` in the core engine. Note the struct is already comment-free in the source; see [[move.hpp]] and [[game_state.hpp]] for what the two fields contain.

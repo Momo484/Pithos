@@ -1,6 +1,6 @@
 ---
 module: Herodotus
-section: movegen
+section: move_gen
 source: src/engines/herodotus/move_gen/king_moves.hpp
 status: documented
 ---
@@ -13,10 +13,10 @@ This file contains the function prototype for generating all possible king moves
 
 ## Structure
 
-### `generateKingMoves`
+### `GenerateKingMoves`
 
 ```cpp
-void generateKingMoves(
+void GenerateKingMoves(
     const PositionBitboards &pieces,      // Bitboard representation of all pieces on the board
     const Mailbox &mailbox,                // Stores piece information per square (for captured piece)
     Bitboard friendly,                     // Bitboard of friendly pieces (excluded from moves)
@@ -33,9 +33,9 @@ void generateKingMoves(
 - Captures of adjacent enemy pieces
 - Castling moves (both kingside and queenside) when castling rights are available and paths are clear
 
-See [[KingMoves cpp]] for implementation details.
+See [[king_moves.cpp]] for implementation details.
 
 ## Design notes
 
-- The mailbox is in the signature for captures — `mailbox[toSq]` gives the captured piece type in O(1) rather than scanning the enemy bitboards. The `all` parameter exists for checking that the squares between king and rook are empty when generating castling.
-- Normal king moves come from the constexpr king attack table in [[BitboardTables hpp]], generated at compile time like the knight's. Castling, however, is generated pseudo-legally here — rights and empty path only — with check and transit-square safety left to the engine's validation in [[MoveGen cpp]].
+- The mailbox is in the signature for captures — `mailbox[to_sq]` gives the captured piece type in O(1) rather than scanning the enemy bitboards. The `all` parameter exists for checking that the squares between king and rook are empty when generating castling.
+- Normal king moves come from the constexpr king attack table in [[bitboard_tables.hpp]], generated at compile time like the knight's. Castling, however, is generated pseudo-legally here — rights and empty path only — with check and transit-square safety left to the engine's validation in [[move_gen.cpp]].

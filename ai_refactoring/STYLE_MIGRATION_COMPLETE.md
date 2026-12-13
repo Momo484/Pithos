@@ -13,7 +13,7 @@ The Pithos repository has been successfully migrated to Google C++ Style across 
 
 ### ✅ Phase 2: Mechanical Formatting (COMPLETED)
 - Applied `clang-format` across all source files in `src/`
-- Wrapped magic table constants (`ROOK_MAGICS`, `BISHOP_MAGICS`) with `// clang-format off/on`
+- Wrapped magic table constants (`kRookMagics`, `kBishopMagics`) with `// clang-format off/on`
 - Verified clean formatting with zero issues
 
 ### ✅ Phase 3: Engine Naming (COMPLETED)
@@ -60,26 +60,28 @@ The Pithos repository has been successfully migrated to Google C++ Style across 
 
 ### ✅ Phase 9: Documentation (COMPLETED)
 - Renamed all Herodotus documentation files to snake_case (e.g., `BoardEvaluation.hpp.md` → `board_evaluation.hpp.md`)
-- Updated all `source:` paths from PascalCase to snake_case in 32 markdown files
-- Updated wikilinks in Landing Page.md to use snake_case filenames
-- Renamed `movegen/` directory references to `move_gen/` in documentation
+- Updated all `source:` paths from PascalCase to snake_case
+- Updated wikilinks (including Landing Page.md) to use snake_case note names
+- Renamed the documentation directory `Herodotus/movegen/` → `Herodotus/move_gen/` and refreshed its `section:` frontmatter
+- Refreshed code snippets and prose identifiers throughout the notes (constants, accessors, enums, field names, Qt signal/slot names)
+- Repaired broken image paths and a few corrupted path/word fragments in `Getting Started.md`
 
 ## Verification Results
 
 ### Test Suite Status
 All tests pass with expected counts:
 ```
-✓ backend_tests: 5 assertions
-✓ herodotus_test ~[perft]: 1606 assertions (27 test cases)
-✓ herodotus_test [perft]: 18 assertions (4 test cases)
+✓ backend_tests: 5 assertions (1 test case)
+✓ herodotus_test: 1624 assertions (31 test cases)
 ✓ perft depth 5: 4,865,609 nodes (unchanged from baseline)
 ```
 
 ### Tooling Verification
 ```
 ✓ clang-format --dry-run --Werror: Zero formatting issues
-✓ clang-tidy readability-identifier-naming: Zero warnings across all TUs
+✓ clang-tidy readability-identifier-naming: Zero warnings across all 37 src TUs
 ✓ grep gates: No remaining old identifiers or patterns
+✓ Obsidian wikilinks, image links and source: paths all resolve
 ```
 
 ## Configuration Changes
@@ -100,17 +102,23 @@ The `.clang-tidy` file now includes comprehensive allowlists for snake_case iden
 ### .clang-format Settings
 ```yaml
 BasedOnStyle: Google
-IndentWidth: 2
+Standard: c++20
 ColumnLimit: 80
-BreakBeforeBraces: ALLMAN
-AllowAllParametersOfDeclarationOnNextLine: true
+IndentWidth: 2
+AccessModifierOffset: -2
+InsertBraces: true
+ReflowComments: false
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex: '^<.*>'
-    SortWithinGroup: true
+  - Regex: '^<[a-z_]+>$'   # standard library
     Priority: 1
-  - Regex: '^(?!<).*'
-    SortWithinGroup: true
+  - Regex: '^<.*>$'        # third-party
     Priority: 2
+  - Regex: '^".*"$'        # project headers
+    Priority: 3
+SortIncludes: CaseSensitive
 ```
 
 ## Build Verification
@@ -121,18 +129,18 @@ cmake --build build
 
 # Run tests
 ./build/backend_tests                    # 5 assertions ✓
-./build/herodotus_test "~[perft]"       # 1606 assertions ✓
-./build/herodotus_test "[perft]"        # 18 assertions ✓
+./build/herodotus_test                   # 1624 assertions in 31 cases ✓
 ```
 
-## Next Steps
-1. Complete Phase 6: File/directory renames to snake_case
-2. Complete Phase 7: Mechanical Google cleanup
-3. Complete Phase 8: Portability and correctness fixes
-4. Complete Phase 9: Documentation updates
-5. Execute Phase 10: Final verification gates
+## Post-Migration Audit
+A final audit confirmed the repository matches the plan:
+- Build is clean and all tests pass (counts above); perft depth 5 is unchanged.
+- `clang-format` and `clang-tidy` are clean across all source TUs.
+- Corrected the knight attack table name to `bitboard_tables::kKnightAttacks`.
+- Documentation directory renamed to `move_gen/`; frontmatter, snippets and wikilinks refreshed.
+- No further source changes are pending.
 
 ## Notes
-- Out of scope per project decisions: `pithos::` namespaces, merging chess implementations, CMake target renames, CI configuration
-- Obsidian workspace.json remains modified but untouched (as per instructions)
+- Out of scope per project decisions: `pithos::` namespaces, merging chess implementations, CMake target renames, CI configuration, moving `src/engines/herodotus/notes/`
+- Obsidian `.obsidian/workspace.json` remains modified but is intentionally left untouched
 - All changes maintain backward compatibility with existing functionality

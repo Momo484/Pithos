@@ -1,6 +1,6 @@
 ---
 module: Herodotus
-section: movegen
+section: move_gen
 source: src/engines/herodotus/move_gen/queen_moves.cpp
 status: documented
 ---
@@ -13,10 +13,10 @@ This file contains the function implementation for generating queen moves. The q
 
 ## Structure
 
-### `generateQueenMoves`
+### `GenerateQueenMoves`
 
 ```cpp
-void generateQueenMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
+void GenerateQueenMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
                         Bitboard friendly, Bitboard enemy, Color side,
                         std::vector<Move> &out);
 ```
@@ -24,9 +24,9 @@ void generateQueenMoves(const PositionBitboards &pieces, const Mailbox &mailbox,
 Given the bitboards, mailbox and an output vector, this function generates every pseudo-legal queen move for the given side. It does so by looping over each set bit in the side's queen bitboard, and for each queen:
 
 1. Build `occupancy = friendly | enemy` — the full board, since a slider cares about every blocker, not just the enemies.
-2. Ask `MagicBitboards::getQueenAttacks(index, occupancy)`, which is `getRookAttacks | getBishopAttacks` under the hood.
+2. Ask `magic_bitboards::queen_attacks(index, occupancy)`, which is `rook_attacks | bishop_attacks` under the hood.
 3. Mask out friendly pieces with `&= ~friendly`.
-4. Split into captures (`& enemy`) and quiet moves (`& ~enemy`), pushing captures with `mailbox[captureIdx]` and quiet moves with `std::nullopt`.
+4. Split into captures (`& enemy`) and quiet moves (`& ~enemy`), pushing captures with `mailbox[capture_idx]` and quiet moves with `std::nullopt`.
 
 ## Design notes
 

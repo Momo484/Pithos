@@ -9,4 +9,4 @@ status: documented
 
 ## Overview
 
-Due to the compile-time declaration of all tables defined in [[BitboardTables hpp]], this file is left largely empty. All attack tables and helper bitboards are generated at compile time and embedded directly into the header.
+Due to the compile-time declaration of all tables defined in [[bitboard_tables.hpp]], this file is left largely empty. All attack tables and helper bitboards are generated at compile time and embedded directly into the header.
