@@ -140,6 +140,9 @@ std::vector<Move> PseudoToLegalMoves(
 // Castling additionally plays the transit square so the king can't move into
 // or through check either.
 bool ValidateMove(HerodotusEngine& engine, Move move) {
+  if (move.captured == Piece::kKing) {
+    return false;
+  }
   if (move.is_castling) {
     // I think this is ok, since we would only validate a move made in the
     // right turn order, so checking the engine for which colour's turn it is
