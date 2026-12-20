@@ -6,7 +6,9 @@
 namespace search_engine {
 std::optional<Move> Search(HerodotusEngine& engine) {
   std::vector<Move> moves = engine.GenerateAllLegalMoves();
-
+  if (moves.empty()) {
+    return std::nullopt;
+  }
   int max = -kInf;
   int score = max;
   // assumption, at least one legal move available.

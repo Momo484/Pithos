@@ -145,6 +145,10 @@ public:
   void MakeMoveFast(Move move);
   void UndoMoveFast(Move move);
 
+  // This is the public facing API to request a move from the engine, it returns
+  // as a UCI stirng
+  std::string RequestMove();
+
   // === END OF MOVES
 
   // Generates all legal moves for the side to move.
