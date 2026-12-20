@@ -1,5 +1,8 @@
 #pragma once
+#include <QFutureWatcher>
 #include <QMainWindow>
+#include <optional>
+#include <string>
 
 #include "board_widget.hpp"
 #include "game.hpp"
@@ -10,8 +13,23 @@ class MainWindow : public QMainWindow {
 public:
   explicit MainWindow(QWidget* parent = nullptr);
 
+private slots:
+  void MaybePlayEngineBackendMove();
+  void SetEngineMode(SidePanel::EngineMode mode);
+  void HandleResetRequested();
+  void HandleUndoRequested();
+  void OnEngineMoveReady();
+
 private:
+  bool IsEngineTurn() const;
+  void RefreshUi();
+
   Game game_;
   BoardWidget* board_;
   SidePanel* panel_;
+  SidePanel::EngineMode engine_mode_ = SidePanel::EngineMode::kHumanVsHuman;
+  bool engine_thinking_ = false;
+  quint64 engine_request_id_ = 0;
+  quint64 active_engine_request_id_ = 0;
+  QFutureWatcher<std::optional<std::string>> engine_watcher_;
 };

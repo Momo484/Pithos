@@ -3,13 +3,13 @@
 #include <cctype>
 #include <random>
 
-bool ZobristHash::initialised = false;
-uint64_t ZobristHash::piece_square_table[kNumSquares][kNumPieces];
-uint64_t ZobristHash::white_to_move;
-uint64_t ZobristHash::castling_rights[16];
-uint64_t ZobristHash::en_passant_files[8];
+bool BackendZobristHash::initialised = false;
+uint64_t BackendZobristHash::piece_square_table[kNumBackendSquares][kNumPieces];
+uint64_t BackendZobristHash::white_to_move;
+uint64_t BackendZobristHash::castling_rights[16];
+uint64_t BackendZobristHash::en_passant_files[8];
 
-int ZobristHash::piece_index(char symbol) {
+int BackendZobristHash::piece_index(char symbol) {
   switch (std::tolower(static_cast<unsigned char>(symbol))) {
     case 'p':
       return std::isupper(static_cast<unsigned char>(symbol)) ? 0 : 6;
@@ -28,7 +28,7 @@ int ZobristHash::piece_index(char symbol) {
   }
 }
 
-void ZobristHash::Initialise() {
+void BackendZobristHash::Initialise() {
   if (initialised) {
     return;
   }
@@ -39,7 +39,7 @@ void ZobristHash::Initialise() {
 
   // We give each piece square combination it's own random number for the hash
   // to XOR.
-  for (int sq = 0; sq < kNumSquares; ++sq) {
+  for (int sq = 0; sq < kNumBackendSquares; ++sq) {
     for (int pc = 0; pc < kNumPieces; ++pc) {
       piece_square_table[sq][pc] = dist(rng);
     }
@@ -60,20 +60,20 @@ void ZobristHash::Initialise() {
   initialised = true;
 }
 
-uint64_t ZobristHash::piece_hash(char symbol, Square sq) {
-  int piece_idx = ZobristHash::piece_index(symbol);
+uint64_t BackendZobristHash::piece_hash(char symbol, BackendSquare sq) {
+  int piece_idx = BackendZobristHash::piece_index(symbol);
   if (piece_idx < 0) {
     return 0;
   }
 
   int square_idx = sq.y * 8 + sq.x;
-  if (square_idx < 0 || square_idx >= kNumSquares) {
+  if (square_idx < 0 || square_idx >= kNumBackendSquares) {
     return 0;
   }
   return piece_square_table[square_idx][piece_idx];
 }
 
-uint64_t ZobristHash::castling_hash(bool white_king_side, bool white_queen_side,
+uint64_t BackendZobristHash::castling_hash(bool white_king_side, bool white_queen_side,
                                     bool black_king_side,
                                     bool black_queen_side) {
   int idx = 0;
@@ -92,13 +92,13 @@ uint64_t ZobristHash::castling_hash(bool white_king_side, bool white_queen_side,
   return castling_rights[idx];
 }
 
-uint64_t ZobristHash::en_passant_hash(Square ep_target) {
+uint64_t BackendZobristHash::en_passant_hash(BackendSquare ep_target) {
   if (ep_target.x < 0 || ep_target.x >= 8) {
     return 0;
   }
   return en_passant_files[ep_target.x];
 }
 
-uint64_t ZobristHash::to_move_hash(bool is_white) {
+uint64_t BackendZobristHash::to_move_hash(bool is_white) {
   return is_white ? white_to_move : 0;
 }

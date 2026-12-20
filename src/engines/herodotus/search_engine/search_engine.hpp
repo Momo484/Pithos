@@ -2,7 +2,7 @@
 
 #include "core/herodotus_engine.hpp"
 
-static constexpr int kDefaultSearchDepth = 5;
+static constexpr int kDefaultSearchDepth = 4;
 static constexpr int kInf = 1'000'000;
 
 

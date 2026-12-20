@@ -9,11 +9,11 @@ struct CastlingRights {
   bool black_queen_side = true;
 };
 
-// Everything needed to fully reverse one makeMove call.
+// Everything needed to fully reverse one makeBackendMove call.
 // Board owns these on its internal stack — nothing outside Board sees them.
 struct BoardMemento {
-  Move move;
-  Square prev_ep_target;
+  BackendMove move;
+  BackendSquare prev_ep_target;
   CastlingRights prev_castling;
   int half_move_clock;
   // No captured piece pointer needed — we reconstruct from capturedPieceSymbol

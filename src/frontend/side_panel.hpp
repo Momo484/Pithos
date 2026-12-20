@@ -7,13 +7,19 @@
 class SidePanel : public QWidget {
   Q_OBJECT
 public:
+  enum class EngineMode { kHumanVsHuman, kPlayAsWhite, kPlayAsBlack };
+
   explicit SidePanel(Game& game, QWidget* parent = nullptr);
 
   // Called after game state change to update the status label.
   void Refresh();
+  void Refresh(bool vs_engine, bool engine_thinking, bool engine_turn = false);
 
 signals:
   void GameStateChanged();
+  void EngineModeChanged(EngineMode mode);
+  void UndoRequested();
+  void ResetRequested();
 
 private slots:
   void OnResetClicked();

@@ -9,12 +9,12 @@ Knight::~Knight() {
 
 // remember this detects pseudo legal moves, larger scales checks, like checking
 // pins, and checks are determined by the board.
-std::vector<Move> Knight::legal_moves(const Board& board, Square position) {
-  std::vector<Move> moves;
+std::vector<BackendMove> Knight::legal_moves(const Board& board, BackendSquare position) {
+  std::vector<BackendMove> moves;
 
-  for (const auto& offset : kMoveOffsets) {
+  for (const auto& offset : kBackendMoveOffsets) {
     // we check every move offset using L rule from the starting square
-    Square move_to = {position.x + offset.first, position.y + offset.second};
+    BackendSquare move_to = {position.x + offset.first, position.y + offset.second};
     // first we check if it is bounds
     if (!board.OnBoard(move_to)) {
       // just skip this possibility.
@@ -29,11 +29,11 @@ std::vector<Move> Knight::legal_moves(const Board& board, Square position) {
     // no we just check if it was a capture
     if (target != nullptr) {
       // it is a capture
-      moves.push_back(Move(position, move_to, MoveType::kCapture, is_white_,
+      moves.push_back(BackendMove(position, move_to, BackendMoveType::kCapture, is_white_,
                            target->symbol(), ' '));
     } else {
       // its a normal psuedo legal move.
-      moves.push_back(Move(position, move_to, MoveType::kNormal, is_white_));
+      moves.push_back(BackendMove(position, move_to, BackendMoveType::kNormal, is_white_));
     }
   }
 

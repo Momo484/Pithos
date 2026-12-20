@@ -7,7 +7,7 @@
 
 class Knight : public Piece {
 private:
-  inline static constexpr std::array<std::pair<int, int>, 8> kMoveOffsets = {
+  inline static constexpr std::array<std::pair<int, int>, 8> kBackendMoveOffsets = {
       {{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {1, -2}, {-1, 2}, {-1, -2}}};
 
 public:
@@ -17,5 +17,5 @@ public:
   ~Knight() override;
 
   // Pseudo-legal move generation.
-  std::vector<Move> legal_moves(const Board& board, Square position) override;
+  std::vector<BackendMove> legal_moves(const Board& board, BackendSquare position) override;
 };

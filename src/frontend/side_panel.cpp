@@ -55,34 +55,53 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
 
   connect(reset_btn, &QPushButton::clicked, this, &SidePanel::OnResetClicked);
   connect(undo_btn, &QPushButton::clicked, this, &SidePanel::OnUndoClicked);
-
-  // Connect play engine buttons, once engine is made.
+  connect(play_human, &QPushButton::clicked, this,
+          [this]() { emit EngineModeChanged(EngineMode::kHumanVsHuman); });
+  connect(play_engine_white, &QPushButton::clicked, this, [this]() {
+    emit EngineModeChanged(EngineMode::kPlayAsWhite);
+  });
+  connect(play_engine_black, &QPushButton::clicked, this, [this]() {
+    emit EngineModeChanged(EngineMode::kPlayAsBlack);
+  });
 }
 
 void SidePanel::OnResetClicked() {
-  game_.Reset();
-  emit GameStateChanged();
+  emit ResetRequested();
 }
 
 void SidePanel::OnUndoClicked() {
-  game_.UndoMove();
-  emit GameStateChanged();
+  emit UndoRequested();
 }
 
-void SidePanel::Refresh() {
+void SidePanel::Refresh() { Refresh(false, false, false); }
+
+void SidePanel::Refresh(bool vs_engine, bool engine_thinking, bool engine_turn) {
+  QString status;
   switch (game_.result()) {
     case GameResult::kOngoing:
-      status_label_->setText(game_.is_white_turn() ? "White to move"
-                                                   : "Black to move");
+      status = game_.is_white_turn() ? "White to move" : "Black to move";
       break;
     case GameResult::kWhiteWins:
-      status_label_->setText("White Wins!");
+      status = "White Wins!";
       break;
     case GameResult::kBlackWins:
-      status_label_->setText("Black Wins!");
+      status = "Black Wins!";
       break;
     case GameResult::kDraw:
-      status_label_->setText("Draw");
+      status = "Draw";
       break;
   }
+
+  if (vs_engine && game_.result() == GameResult::kOngoing) {
+    if (engine_thinking) {
+      status += "\n\nvs Herodotus\nEngine: thinking...";
+    } else if (engine_turn) {
+      status += "\n\nvs Herodotus\nEngine to move";
+    } else {
+      status += "\n\nvs Herodotus\nYour turn";
+    }
+  } else if (vs_engine) {
+    status += "\n\nvs Herodotus";
+  }
+  status_label_->setText(status);
 }

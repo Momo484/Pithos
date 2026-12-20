@@ -37,7 +37,7 @@ FetchContent_MakeAvailable(Catch2)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 
 # --- 2. Find Qt6 ---
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent)
 
 # --- 3. Gather Source Files ---
 file(GLOB_RECURSE CORE_SOURCES "src/backend/core/*.cpp")
@@ -69,10 +69,11 @@ target_include_directories(backend_tests PRIVATE
 
 # --- 7. Build Frontend ---
 add_executable(pithos_chess ${FRONTEND_SOURCES} ${RESOURCES})
-target_link_libraries(pithos_chess PRIVATE PithosCore Qt6::Widgets)
+target_link_libraries(pithos_chess PRIVATE PithosCore HerodotusCore Qt6::Widgets Qt6::Concurrent)
 target_include_directories(pithos_chess PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/backend/core
     ${CMAKE_CURRENT_SOURCE_DIR}/src/frontend
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/engines/herodotus
 )
 
 # --- 8a. Build Herodotus Core Library ---
