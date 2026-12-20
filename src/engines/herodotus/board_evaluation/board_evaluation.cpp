@@ -9,8 +9,8 @@
 #include "core/herodotus_engine.hpp"
 
 namespace board_evaluation {
-double EvaluateCurrentPosition(const HerodotusEngine& engine) {
-  double evaluation = 0.0;
+int EvaluateCurrentPosition(const HerodotusEngine& engine) {
+  int evaluation = 0.0;
 
   // To start simple we are going to count piece values.
   int king_diff = (std::popcount(engine.pieces_[Color::kWhite][Piece::kKing])) -

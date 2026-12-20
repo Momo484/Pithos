@@ -10,7 +10,7 @@ status: stub
 This file contains the function prototypes for the board evaluation section of the engine
 ## Structure
 ```cpp
-double EvaluateCurrentPosition(const HerodotusEngine &engine);
+int EvaluateCurrentPosition(const HerodotusEngine &engine);
 ```
 This is the core function; using the current board state it returns a negamax score of the current position, meaning from the current player's perspective.
 ```cpp

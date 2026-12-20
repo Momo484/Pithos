@@ -798,3 +798,12 @@ std::vector<Move> HerodotusEngine::GenerateAllLegalMoves() {
   move_gen::GeneratePseudoLegalMoves(*this, pseudo_legal);
   return move_gen::PseudoToLegalMoves(*this, pseudo_legal);
 }
+
+// Finds a move, and returns as UCI string.
+std::string HerodotusEngine::RequestMove() {
+  std::optional<Move> move = search_engine::Search(*this);
+  if (move.has_value()) {
+    return (*move).ToUci();
+  }
+  return "";
+}

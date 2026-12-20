@@ -9,7 +9,7 @@
 
 namespace board_evaluation {
 // Evaluates the current board position (negamax-style, side-to-move perspective).
-double EvaluateCurrentPosition(const HerodotusEngine& engine);
+int EvaluateCurrentPosition(const HerodotusEngine& engine);
 int CountDoubledPawns(const HerodotusEngine& engine, Color color);
 int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
 int CountBlockedPawns(const HerodotusEngine& engine, Color color);
