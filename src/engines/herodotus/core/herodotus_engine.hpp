@@ -29,13 +29,19 @@ bool ValidateMove(HerodotusEngine& engine, Move move);
 
 }  // namespace move_gen
 
+
 namespace board_evaluation {
-double EvaluateCurrentPosition(const HerodotusEngine& engine);
+int EvaluateCurrentPosition(const HerodotusEngine& engine);
 int CountDoubledPawns(const HerodotusEngine& engine, Color color);
 int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
 int CountBlockedPawns(const HerodotusEngine& engine, Color color);
 int PieceSquareEval(const HerodotusEngine& engine, Color color);
 }  // namespace board_evaluation
+
+namespace search_engine {
+std::optional<Move> Search(HerodotusEngine &engine);
+int Negamax(HerodotusEngine& engine, int depth);
+}  // namespace search_engine
 
 class HerodotusEngine {
 private:
@@ -69,7 +75,7 @@ private:
   // Evaluates the current board position, in the negamax format.
   // There might be the need to specify current turn, but currently it takes it
   // from board state.
-  friend double board_evaluation::EvaluateCurrentPosition(
+  friend int board_evaluation::EvaluateCurrentPosition(
       const HerodotusEngine& engine);
   friend int board_evaluation::CountDoubledPawns(const HerodotusEngine& engine,
                                                  Color color);
@@ -79,6 +85,10 @@ private:
                                                  Color color);
   friend int board_evaluation::PieceSquareEval(const HerodotusEngine& engine,
                                                Color color);
+
+  // === SEARCH ENGINE FRIENDS ===
+  friend std::optional<Move> search_engine::Search(HerodotusEngine &engine);
+  friend int search_engine::Negamax(HerodotusEngine &engine, int depth);
 
   // === END FRIENDS ===
 

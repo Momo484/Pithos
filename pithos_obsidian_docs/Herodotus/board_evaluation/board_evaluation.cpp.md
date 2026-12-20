@@ -10,7 +10,7 @@ status: stub
 This file contains the implementation logic for board evaluation.
 ## Structure
 ```cpp
-double EvaluateCurrentPosition(const HerodotusEngine &engine)
+int EvaluateCurrentPosition(const HerodotusEngine &engine)
 ```
 - This function is the core of the board evaluation and will be the API/calling point for the search function. Given the board state (will be incrementally updated)
 	- It counts the piece differences
