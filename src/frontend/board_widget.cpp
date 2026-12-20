@@ -35,7 +35,7 @@ BoardWidget::BoardWidget(Game& game, QWidget* parent)
 
 // --- Helper
 
-int BoardWidget::SquareSize() const {
+int BoardWidget::BackendSquareSize() const {
   // we derive square size from the widget width so it is always correct.
   // width() is a QWidget method that returns the current pixel width.
   return width() / 8;
@@ -45,16 +45,16 @@ int BoardWidget::SquareSize() const {
 
 QSize BoardWidget::sizeHint() const { return QSize(800, 800); }
 
-// --- PixeltoSquare
+// --- PixeltoBackendSquare
 
-Square BoardWidget::PixelToSquare(QPoint p) const {
-  int sz = SquareSize();
+BackendSquare BoardWidget::PixelToBackendSquare(QPoint p) const {
+  int sz = BackendSquareSize();
   return {p.x() / sz, p.y() / sz};
 }
 
-// --- isValid Square
+// --- isValid BackendSquare
 
-bool BoardWidget::is_valid_square(Square sq) const {
+bool BoardWidget::is_valid_square(BackendSquare sq) const {
   return sq.x >= 0 && sq.x < 8 && sq.y >= 0 && sq.y < 8;
 }
 
@@ -66,17 +66,17 @@ void BoardWidget::paintEvent(QPaintEvent*) {
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setRenderHint(QPainter::SmoothPixmapTransform);
-  int sz = SquareSize();
+  int sz = BackendSquareSize();
 
-  // precompute hints once — note the rank flip on selectedSquare
-  Square backend_selected = {selected_square_.x, 7 - selected_square_.y};
-  std::unordered_set<Square, SquareHash> move_hints =
+  // precompute hints once — note the rank flip on selectedBackendSquare
+  BackendSquare backend_selected = {selected_square_.x, 7 - selected_square_.y};
+  std::unordered_set<BackendSquare, BackendSquareHash> move_hints =
       game_.legal_destinations(backend_selected);
 
   // --- pass 1: draw squares ---
   for (int r = 0; r < 8; ++r) {
     for (int f = 0; f < 8; ++f) {
-      Square sq = {f, r};
+      BackendSquare sq = {f, r};
       bool is_light = (r + f) % 2 == 0;
       QColor color = is_light ? QColor(240, 217, 181) : QColor(181, 136, 99);
       if (sq == selected_square_) {
@@ -89,7 +89,7 @@ void BoardWidget::paintEvent(QPaintEvent*) {
   // --- pass 2: draw pieces ---
   for (int r = 0; r < 8; ++r) {
     for (int f = 0; f < 8; ++f) {
-      Square sq = {f, r};
+      BackendSquare sq = {f, r};
       // skip the dragged piece's origin square
       if (is_dragging_ && sq == selected_square_) {
         continue;
@@ -106,7 +106,7 @@ void BoardWidget::paintEvent(QPaintEvent*) {
   for (int r = 0; r < 8; ++r) {
     for (int f = 0; f < 8; ++f) {
       // hints are in backend coordinates, so flip r for lookup
-      Square backend_sq = {f, 7 - r};
+      BackendSquare backend_sq = {f, 7 - r};
       if (!move_hints.count(backend_sq)) {
         continue;
       }
@@ -141,14 +141,22 @@ void BoardWidget::paintEvent(QPaintEvent*) {
   }
 }
 
+void BoardWidget::SetInteractionEnabled(bool enabled) {
+  interaction_enabled_ = enabled;
+  if (!interaction_enabled_) {
+    CancelSelection();
+    update();
+  }
+}
+
 // --- mousePressEvent
 // Called when the user presses the mouse button down
 
 void BoardWidget::mousePressEvent(QMouseEvent* event) {
-  if (event->button() != Qt::LeftButton) {
+  if (!interaction_enabled_ || event->button() != Qt::LeftButton) {
     return;
   }
-  Square clicked = PixelToSquare(event->pos());
+  BackendSquare clicked = PixelToBackendSquare(event->pos());
   if (!is_valid_square(clicked)) {
     return;
   }
@@ -162,7 +170,7 @@ void BoardWidget::mousePressEvent(QMouseEvent* event) {
     // we had something selected
     // so we treat this as a destination click
     if (selected_square_ != clicked) {
-      HandleMove(selected_square_, clicked);
+      HandleBackendMove(selected_square_, clicked);
     } else {
       CancelSelection();
     }
@@ -177,7 +185,7 @@ void BoardWidget::mousePressEvent(QMouseEvent* event) {
 // full tracking for drags yet)
 
 void BoardWidget::mouseMoveEvent(QMouseEvent* event) {
-  if (!(event->buttons() & Qt::LeftButton)) {
+  if (!interaction_enabled_ || !(event->buttons() & Qt::LeftButton)) {
     return;
   }
   if (selected_square_.x == -1) {
@@ -198,17 +206,17 @@ void BoardWidget::mouseMoveEvent(QMouseEvent* event) {
 // Called when the user lets go of the mouse button
 
 void BoardWidget::mouseReleaseEvent(QMouseEvent* event) {
-  if (event->button() != Qt::LeftButton) {
+  if (!interaction_enabled_ || event->button() != Qt::LeftButton) {
     return;
   }
   if (selected_square_.x == -1) {
     return;
   }
-  Square released = PixelToSquare(event->pos());
+  BackendSquare released = PixelToBackendSquare(event->pos());
   if (is_dragging_) {
     // drag complete - destination is where they let go.
     if (is_valid_square(released) && !(released == selected_square_)) {
-      HandleMove(selected_square_, released);
+      HandleBackendMove(selected_square_, released);
     } else {
       // dropped on the same square or off board
       CancelSelection();
@@ -225,19 +233,15 @@ void BoardWidget::mouseReleaseEvent(QMouseEvent* event) {
 
 void BoardWidget::keyPressEvent(QKeyEvent* event) {
   if (event->key() == Qt::Key_R) {
-    game_.Reset();
-    Refresh();
-    emit GameStateChanged();
+    emit ResetRequested();
   } else if (event->key() == Qt::Key_U) {
-    game_.UndoMove();
-    Refresh();
-    emit GameStateChanged();
+    emit UndoRequested();
   }
 }
 
-// --- handleMove
+// --- handleBackendMove
 
-void BoardWidget::HandleMove(Square from, Square to) {
+void BoardWidget::HandleBackendMove(BackendSquare from, BackendSquare to) {
   std::string uci;
   uci += static_cast<char>('a' + from.x);
   uci += static_cast<char>('1' + (7 - from.y));
@@ -246,7 +250,7 @@ void BoardWidget::HandleMove(Square from, Square to) {
   uci += static_cast<char>('1' + (7 - to.y));
 
   qDebug() << "UCI:" << QString::fromStdString(uci);
-  game_.SubmitMove(uci);
+  game_.SubmitBackendMove(uci);
   GameResult result = game_.result();
   if (result == GameResult::kDraw) {
     qDebug() << "Drawn Game!" << Qt::endl;

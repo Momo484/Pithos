@@ -1,7 +1,7 @@
 #pragma once
 #include "square.hpp"
 
-enum class MoveType {
+enum class BackendMoveType {
   kNormal,
   kCapture,
   kDoublePawnPush,
@@ -12,24 +12,24 @@ enum class MoveType {
   kPromotion,
 };
 
-class Move {
+class BackendMove {
 private:
-  Square from_;
-  Square to_;
-  MoveType type_;
+  BackendSquare from_;
+  BackendSquare to_;
+  BackendMoveType type_;
   char captured_piece_symbol_ = 0;
   char promotion_piece_ = 'q';  // only used for Promotion
   bool is_white_;
 
 public:
-  Move(Square from, Square to, MoveType type, bool is_white);
-  Move(Square from, Square to, MoveType type, bool is_white,
+  BackendMove(BackendSquare from, BackendSquare to, BackendMoveType type, bool is_white);
+  BackendMove(BackendSquare from, BackendSquare to, BackendMoveType type, bool is_white,
        char captured_piece_symbol, char promotion_piece);
 
-  Square from() const;
-  Square to() const;
+  BackendSquare from() const;
+  BackendSquare to() const;
   bool is_white() const;
-  MoveType type() const;
+  BackendMoveType type() const;
   char captured_piece_symbol() const;
   char promotion_piece() const;
 };

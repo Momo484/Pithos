@@ -3,13 +3,13 @@
 
 #include "square.hpp"
 
-class ZobristHash {
+class BackendZobristHash {
 private:
   static bool initialised;
   static constexpr int kNumPieces = 12;
-  static constexpr int kNumSquares = 64;
+  static constexpr int kNumBackendSquares = 64;
 
-  static uint64_t piece_square_table[kNumSquares][kNumPieces];
+  static uint64_t piece_square_table[kNumBackendSquares][kNumPieces];
   static uint64_t white_to_move;
   static uint64_t castling_rights[16];
   static uint64_t en_passant_files[8];
@@ -33,9 +33,9 @@ public:
   static void Initialise();
 
   // Getters for each of the possible hashes for XOR-ing
-  static uint64_t piece_hash(char symbol, Square sq);
+  static uint64_t piece_hash(char symbol, BackendSquare sq);
   static uint64_t castling_hash(bool white_king_side, bool white_queen_side,
                                 bool black_king_side, bool black_queen_side);
-  static uint64_t en_passant_hash(Square ep_target);
+  static uint64_t en_passant_hash(BackendSquare ep_target);
   static uint64_t to_move_hash(bool is_white);
 };

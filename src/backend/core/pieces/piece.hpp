@@ -5,7 +5,7 @@
 
 #include "../board.hpp"
 #include "../move.hpp"    // Needs this for the legal_moves return type
-#include "../square.hpp"  // Now Piece knows what a Square is
+#include "../square.hpp"  // Now Piece knows what a BackendSquare is
 
 // Forward declaration: we promise the compiler that 'Board' exists elsewhere.
 // This prevents circular dependency errors when Piece and Board look at each
@@ -24,8 +24,8 @@ protected:
    * Bishop and Queen Pieces
    * @return A list of pseudo-legal moves in the given directions.
    */
-  std::vector<Move> sliding_moves(
-      const Board& board, Square position,
+  std::vector<BackendMove> sliding_moves(
+      const Board& board, BackendSquare position,
       std::span<const std::pair<int, int>> dirs) const;
 
 public:
@@ -44,8 +44,8 @@ public:
    * pieces, however they do not consider if the move put their King in Check,
    * making them pseudo-legal.
    * @param position The position of this piece on the board
-   * @return A list of pseudo-legal Move objects.
+   * @return A list of pseudo-legal BackendMove objects.
    */
-  virtual std::vector<Move> legal_moves(const Board& board,
-                                        Square position) = 0;
+  virtual std::vector<BackendMove> legal_moves(const Board& board,
+                                        BackendSquare position) = 0;
 };

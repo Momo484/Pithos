@@ -20,13 +20,14 @@ public:
    * @return false If the move was illegal, improperly formatted, or the game is
    * already over.
    */
-  bool SubmitMove(const std::string& uci);
-  void UndoMove();
+  bool SubmitBackendMove(const std::string& uci);
+  void UndoBackendMove();
+  bool can_undo() const { return board_.can_undo(); }
 
   GameResult result() const { return result_; }
   bool is_white_turn() const { return white_turn_; }
   std::string board_fen() { return board_.GenerateFen(); }
-  std::unordered_set<Square, SquareHash> legal_destinations(Square from);
+  std::unordered_set<BackendSquare, BackendSquareHash> legal_destinations(BackendSquare from);
   char square(int file, int rank) const;
   void Reset();
 

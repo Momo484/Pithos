@@ -9,7 +9,7 @@ void Game::UpdateResult() {
   // the board is responsible for determining if is a stalemate, 50 move rule
   // and 3 move rule or a checkmate
 
-  auto legal = board_.GenerateAllLegalMoves(white_turn_);
+  auto legal = board_.GenerateAllLegalBackendMoves(white_turn_);
   bool king_in_check = board_.is_king_checked(white_turn_);
   if (legal.empty()) {
     if (king_in_check) {
@@ -33,24 +33,24 @@ void Game::UpdateResult() {
   result_ = GameResult::kOngoing;
 }
 
-bool Game::SubmitMove(const std::string& uci) {
+bool Game::SubmitBackendMove(const std::string& uci) {
   if (result_ != GameResult::kOngoing) {
     return false;
   }
 
   // uci is purely, square to square, and promo piece appending if it wants it
-  Square from = {uci[0] - 'a', uci[1] - '1'};
-  Square to = {uci[2] - 'a', uci[3] - '1'};
+  BackendSquare from = {uci[0] - 'a', uci[1] - '1'};
+  BackendSquare to = {uci[2] - 'a', uci[3] - '1'};
   char promo = uci.size() == 5 ? uci[4] : 0;
 
   // get all of the legal moves for the white pieces
   // this is kinda slow and over built rn, ill fix it later.
-  auto legal = board_.GenerateAllLegalMoves(white_turn_);
+  auto legal = board_.GenerateAllLegalBackendMoves(white_turn_);
 
   // Find any move that matches the start and end square, this should be unique,
   // as the start square is unique, it also has to match the promotion tho if
   // the uci is a promotion asking move.
-  auto it = std::find_if(legal.begin(), legal.end(), [&](const Move& m) {
+  auto it = std::find_if(legal.begin(), legal.end(), [&](const BackendMove& m) {
     return m.from() == from && m.to() == to &&
            (promo == 0 || m.promotion_piece() == promo);
   });
@@ -60,22 +60,22 @@ bool Game::SubmitMove(const std::string& uci) {
     return false;
   }
   // otherwise we make the move. it is guarenteed to be legal.
-  board_.MakeMove(*it);
+  board_.MakeBackendMove(*it);
   white_turn_ = !white_turn_;
   UpdateResult();
   return true;
 }
 
-void Game::UndoMove() {
+void Game::UndoBackendMove() {
   white_turn_ = !white_turn_;
-  board_.UndoMove();
+  board_.UndoBackendMove();
   UpdateResult();
 }
 
-std::unordered_set<Square, SquareHash> Game::legal_destinations(Square from) {
-  const auto legal = board_.GenerateAllLegalMoves(white_turn_);
-  std::unordered_set<Square, SquareHash> destinations;
-  for (const Move& m : legal) {
+std::unordered_set<BackendSquare, BackendSquareHash> Game::legal_destinations(BackendSquare from) {
+  const auto legal = board_.GenerateAllLegalBackendMoves(white_turn_);
+  std::unordered_set<BackendSquare, BackendSquareHash> destinations;
+  for (const BackendMove& m : legal) {
     if (m.from() == from) {
       destinations.insert(m.to());
     }

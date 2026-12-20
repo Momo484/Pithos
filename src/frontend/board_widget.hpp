@@ -22,6 +22,7 @@ public:
   explicit BoardWidget(Game& game, QWidget* parent = nullptr);
 
   QSize sizeHint() const override;
+  void SetInteractionEnabled(bool enabled);
 
 public slots:
   // called by main window when side panel triggers a state change
@@ -29,6 +30,8 @@ public slots:
 
 signals:
   void GameStateChanged();
+  void UndoRequested();
+  void ResetRequested();
 
 protected:
   // Qt calls this automatically whenever the widget needs to be redrawn.
@@ -52,13 +55,14 @@ private:
 
   std::unordered_map<char, QPixmap> piece_pixmaps_;
   Game& game_;
-  Square selected_square_ = {-1, -1};
+  BackendSquare selected_square_ = {-1, -1};
   bool is_dragging_ = false;
+  bool interaction_enabled_ = true;
   QPoint drag_pos_;
 
-  int SquareSize() const;
-  Square PixelToSquare(QPoint p) const;
-  bool is_valid_square(Square square) const;
-  void HandleMove(Square from, Square to);
+  int BackendSquareSize() const;
+  BackendSquare PixelToBackendSquare(QPoint p) const;
+  bool is_valid_square(BackendSquare square) const;
+  void HandleBackendMove(BackendSquare from, BackendSquare to);
   void CancelSelection();
 };
