@@ -41,6 +41,7 @@ int PieceSquareEval(const HerodotusEngine& engine, Color color);
 namespace search_engine {
 std::optional<Move> Search(HerodotusEngine &engine);
 int Negamax(HerodotusEngine& engine, int depth);
+int AlphaBeta(HerodotusEngine &engine, int depth, int alpha, int beta);
 }  // namespace search_engine
 
 class HerodotusEngine {
@@ -89,6 +90,7 @@ private:
   // === SEARCH ENGINE FRIENDS ===
   friend std::optional<Move> search_engine::Search(HerodotusEngine &engine);
   friend int search_engine::Negamax(HerodotusEngine &engine, int depth);
+  friend int search_engine::AlphaBeta(HerodotusEngine &engine, int depth, int alpha, int beta);
 
   // === END FRIENDS ===
 
