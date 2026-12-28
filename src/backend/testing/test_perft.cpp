@@ -1,11 +1,10 @@
 #include <chrono>
 #include <iostream>
-#include <vector>
 
 #include <catch2/catch_test_macros.hpp>
+#include "board.hpp"
 
-#include "../core/board.hpp"
-#include "../core/move.hpp"
+
 
 // 1. The Recursive Perft Function
 uint64_t RunPerft(Board& board, int depth, bool is_white_turn) {
@@ -14,12 +13,12 @@ uint64_t RunPerft(Board& board, int depth, bool is_white_turn) {
   }
 
   uint64_t nodes = 0;
-  const std::vector<Move>& moves = board.GenerateAllLegalMoves(is_white_turn);
+  const std::vector<BackendMove>& moves = board.GenerateAllLegalBackendMoves(is_white_turn);
 
-  for (const Move& move : moves) {
-    board.MakeMove(move);
+  for (const BackendMove& move : moves) {
+    board.MakeBackendMove(move);
     nodes += RunPerft(board, depth - 1, !is_white_turn);
-    board.UndoMove();
+    board.UndoBackendMove();
   }
 
   return nodes;
