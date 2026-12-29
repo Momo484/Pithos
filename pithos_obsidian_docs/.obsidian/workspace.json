@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Frontend/Landing Page.md",
+                "file": "Herodotus/search_engine/search_engine.hpp.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Landing Page"
+              "title": "search_engine.hpp"
             }
           }
         ]
@@ -190,11 +190,20 @@
   },
   "active": "2c4766d8e4309b5b",
   "lastOpenFiles": [
-    "Herodotus/Getting Started.md",
-    "Herodotus/Landing Page.md",
-    "Herodotus/main.cpp.md",
+    "Herodotus/search_engine/search_engine.cpp.md",
     "Herodotus/search_engine/alpha-beta pruning research.md",
+    "Herodotus/search_engine/search_engine.hpp.md",
+    "Herodotus/board_evaluation/board_evaluation.cpp.md",
+    "Herodotus/board_evaluation/board_evaluation.hpp.md",
+    "Herodotus/types/board_memento.hpp.md",
+    "Herodotus/core/herodotus_engine.cpp.md",
+    "Herodotus/search_engine/Untitled.md",
+    "Herodotus/core/herodotus_engine.hpp.md",
+    "Herodotus/main.cpp.md",
+    "Herodotus/Getting Started.md",
+    "Frontend/Landing Page.md",
     "Herodotus/search_engine",
+    "Herodotus/Landing Page.md",
     "Herodotus/movegen/king_moves.hpp.md",
     "Herodotus/movegen/pawn_moves.cpp.md",
     "Herodotus/movegen/queen_moves.hpp.md",
@@ -209,16 +218,7 @@
     "Herodotus/movegen/BishopMoves hpp.md",
     "Herodotus/utils/MagicBitboards hpp.md",
     "Herodotus/utils/BitboardTables hpp.md",
-    "Herodotus/types/Bitboard hpp.md",
-    "Herodotus/core/HerodotusEngine hpp.md",
-    "Herodotus/hash/ZobristHash hpp.md",
-    "Herodotus/hash/ZobristHash cpp.md",
-    "Herodotus/core/HerodotusEngine cpp.md",
     "Untitled",
-    "Herodotus/main cpp.md",
-    "Herodotus/utils/MagicBitboards cpp.md",
-    "Herodotus/utils/MagicBitboards (AI refactor).md",
-    "Herodotus/utils/BitboardTables cpp.md",
     "Pasted image 20261018204236.png",
     "Pasted image 20261018204230.png",
     "Herodotus/utils",

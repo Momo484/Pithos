@@ -19,8 +19,22 @@ std::vector<Move> PseudoToLegalMoves(HerodotusEngine &engine,
 bool ValidateMove(HerodotusEngine &engine, Move move);
 
 } // namespace move_gen
+namespace board_evaluation {
+int EvaluateCurrentPosition(const HerodotusEngine& engine);
+int CountDoubledPawns(const HerodotusEngine& engine, Color color);
+int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
+int CountBlockedPawns(const HerodotusEngine& engine, Color color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color);
+}  // namespace board_evaluation
+
+namespace search_engine {
+std::optional<Move> Search(HerodotusEngine &engine);
+int Negamax(HerodotusEngine& engine, int depth);
+int AlphaBeta(HerodotusEngine &engine, int depth, int alpha, int beta);
+}  // namespace search_engine
+
 ```
--> This defines a namespace prior to use, this specifically is used for move generation. The functions defined here are friend functions that have access to the private state contained in the engine.
+-> This defines a namespace prior to use, this specifically is used for move generation, board evaluation and the search function. The functions defined here are friend functions that have access to the private state contained in the engine.
 ### Data Members
 ```cpp
 PositionBitboards pieces_;
@@ -39,16 +53,41 @@ Mailbox mailbox_;
 ```
 ->  The mailbox, holding what piece is in which position. See [[types.hpp]] for more info.
 ```cpp
-  friend void move_gen::GeneratePseudoLegalMoves(HerodotusEngine &engine,
-                                                std::vector<Move> &);
-  friend bool move_gen::is_king_checked(HerodotusEngine &engine, Color side);
-  friend std::vector<Move>
-  move_gen::PseudoToLegalMoves(HerodotusEngine &engine,
-                     const std::vector<Move> pseudo_legal_moves);
+  // === MOVE GEN FRIENDS ===
+  // Move generation needs direct access to the bitboards, mailbox and game
+  // state, so the free functions in move_gen are friends.
+  friend void move_gen::GeneratePseudoLegalMoves(HerodotusEngine& engine,
+                                                 std::vector<Move>&);
+  friend bool move_gen::is_king_checked(HerodotusEngine& engine, Color side);
+  friend std::vector<Move> move_gen::PseudoToLegalMoves(
+      HerodotusEngine& engine, const std::vector<Move> pseudo_legal_moves);
 
-  friend bool move_gen::ValidateMove(HerodotusEngine &engine, Move move);
+  friend bool move_gen::ValidateMove(HerodotusEngine& engine, Move move);
+
+  // === BOARD EVALUATION FRIENDS ===
+  // Evaluates the current board position, in the negamax format.
+  // There might be the need to specify current turn, but currently it takes it
+  // from board state.
+  friend int board_evaluation::EvaluateCurrentPosition(
+      const HerodotusEngine& engine);
+  friend int board_evaluation::CountDoubledPawns(const HerodotusEngine& engine,
+                                                 Color color);
+  friend int board_evaluation::CountIsolatedPawns(const HerodotusEngine& engine,
+                                                  Color color);
+  friend int board_evaluation::CountBlockedPawns(const HerodotusEngine& engine,
+                                                 Color color);
+  friend int board_evaluation::PieceSquareEval(const HerodotusEngine& engine,
+                                               Color color);
+
+  // === SEARCH ENGINE FRIENDS ===
+  friend std::optional<Move> search_engine::Search(HerodotusEngine &engine);
+  friend int search_engine::Negamax(HerodotusEngine &engine, int depth);
+  friend int search_engine::AlphaBeta(HerodotusEngine &engine, int depth, int alpha, int beta);
+
+  // === END FRIENDS ===
 ```
--> here the friend functions are declared, see [[move_gen.hpp]] for info on these functions, and [[move_gen.cpp]] for implementation details.
+-> here the friend functions are declared.
+	- see [[move_gen.hpp]], and [[board_evaluation.hpp]] and [[search_engine.hpp]].
 ```cpp
 uint64_t zobrist_hash_ = 0;
 ```
@@ -77,6 +116,7 @@ void ClearBoard();
   void PrintBoardState();
   void MakeMove(Move move);
   void UndoMove();
+  std::string RequestMove();
   std::vector<Move> GenerateAllLegalMoves();
   void LoadFen(const std::string &fen);
 ```
