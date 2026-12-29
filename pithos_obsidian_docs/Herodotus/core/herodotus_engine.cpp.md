@@ -67,6 +67,11 @@ void HerodotusEngine::UndoMove()
 ```
 -> essentially does all of the actions of make move in reverse to "undo" the last played move.
 ```cpp
+std::string HerodotusEngine::RequestMove()
+```
+-> This prompts the search engine to find the engines best move from the current board state.
+```
+```cpp
 std::vector<Move> HerodotusEngine::GenerateAllLegalMoves()
 ```
 -> This function generates all legal moves given the current board state, it does so by calling the private friend methods, GeneratePseudoLegalMoves and PseudoToLegalMoves.
