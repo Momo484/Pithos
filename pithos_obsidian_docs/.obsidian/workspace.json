@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Herodotus/search_engine/search_engine.cpp.md",
+                "file": "Herodotus/search_engine/search_engine.hpp.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "search_engine.cpp"
+              "title": "search_engine.hpp"
             }
           }
         ]
@@ -188,10 +188,11 @@
       "bases:Create new base": false
     }
   },
-  "active": "3350cd787dfb96b3",
+  "active": "2c4766d8e4309b5b",
   "lastOpenFiles": [
-    "Herodotus/search_engine/search_engine.hpp.md",
     "Herodotus/search_engine/search_engine.cpp.md",
+    "Herodotus/search_engine/alpha-beta pruning research.md",
+    "Herodotus/search_engine/search_engine.hpp.md",
     "Herodotus/board_evaluation/board_evaluation.cpp.md",
     "Herodotus/board_evaluation/board_evaluation.hpp.md",
     "Herodotus/types/board_memento.hpp.md",
@@ -201,7 +202,6 @@
     "Herodotus/main.cpp.md",
     "Herodotus/Getting Started.md",
     "Frontend/Landing Page.md",
-    "Herodotus/search_engine/alpha-beta pruning research.md",
     "Herodotus/search_engine",
     "Herodotus/Landing Page.md",
     "Herodotus/movegen/king_moves.hpp.md",
