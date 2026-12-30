@@ -66,9 +66,10 @@ std::vector<BackendMove> Pawn::legal_moves(const Board& board, BackendSquare pos
         moves.push_back(BackendMove(position, left_diag, BackendMoveType::kPromotion,
                              is_white_, target->symbol(),
                              is_white_ ? 'B' : 'b'));
+      } else {
+        moves.push_back(BackendMove(position, left_diag, BackendMoveType::kCapture, is_white_,
+                             target->symbol(), ' '));
       }
-      moves.push_back(BackendMove(position, left_diag, BackendMoveType::kCapture, is_white_,
-                           target->symbol(), ' '));
     }
   }
 
@@ -90,9 +91,10 @@ std::vector<BackendMove> Pawn::legal_moves(const Board& board, BackendSquare pos
         moves.push_back(BackendMove(position, right_diag, BackendMoveType::kPromotion,
                              is_white_, target->symbol(),
                              is_white_ ? 'B' : 'b'));
+      } else {
+        moves.push_back(BackendMove(position, right_diag, BackendMoveType::kCapture, is_white_,
+                             target->symbol(), ' '));
       }
-      moves.push_back(BackendMove(position, right_diag, BackendMoveType::kCapture, is_white_,
-                           target->symbol(), ' '));
     }
   }
 

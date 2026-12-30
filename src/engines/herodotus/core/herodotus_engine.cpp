@@ -807,3 +807,7 @@ std::string HerodotusEngine::RequestMove() {
   }
   return "";
 }
+
+int HerodotusEngine::EvaluateBoardPosition() const {
+  return board_evaluation::EvaluateCurrentPosition(*this);
+}

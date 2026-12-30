@@ -156,6 +156,9 @@ public:
   // Generates all legal moves for the side to move.
   std::vector<Move> GenerateAllLegalMoves();
 
+  // Evaluates the current position and returns centipawns from side-to-move perspective.
+  int EvaluateBoardPosition() const;
+
   // Rebuilds the engine from a six-field FEN string: placement, side to move,
   // castling, en passant and both move counters.
   void LoadFen(const std::string& fen);

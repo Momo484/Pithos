@@ -42,7 +42,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent)
 # --- 3. Gather Source Files ---
 file(GLOB_RECURSE CORE_SOURCES "src/backend/core/*.cpp")
 file(GLOB_RECURSE TEST_SOURCES "src/backend/testing/*.cpp")
-file(GLOB_RECURSE FRONTEND_SOURCES "src/frontend/*.cpp")
+file(GLOB_RECURSE FRONTEND_SOURCES "src/frontend/*.cpp" "src/frontend/*.hpp")
 file(GLOB_RECURSE HERODOTUS_SOURCES "src/engines/herodotus/*.cpp")
 file(GLOB_RECURSE HERODOTUS_TEST_SOURCES "src/engines/herodotus_testing/*.cpp")
 qt6_add_resources(RESOURCES src/frontend/resources/resources.qrc)

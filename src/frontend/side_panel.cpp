@@ -1,5 +1,6 @@
 #include "side_panel.hpp"
 
+#include <QCheckBox>
 #include <QFrame>
 #include <QLabel>
 #include <QPushButton>
@@ -39,6 +40,8 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   QPushButton* play_engine_black = new QPushButton("Play engine as Black");
   QPushButton* play_engine_vs_engine = new QPushButton("Engine vs engine");
   QPushButton* play_human = new QPushButton("Human vs. Human");
+  QCheckBox* eval_bar_toggle = new QCheckBox("Show evaluation bar");
+  eval_bar_toggle->setChecked(false);
 
   // Layout
   layout->addWidget(title);
@@ -53,6 +56,8 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   layout->addWidget(play_engine_white);
   layout->addWidget(play_engine_black);
   layout->addWidget(play_engine_vs_engine);
+  layout->addWidget(divider);
+  layout->addWidget(eval_bar_toggle);
   layout->addStretch();  // pushes everything to the top.
 
   connect(reset_btn, &QPushButton::clicked, this, &SidePanel::OnResetClicked);
@@ -68,6 +73,8 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   connect(play_engine_vs_engine, &QPushButton::clicked, this, [this]() {
     emit EngineModeChanged(EngineMode::kEngineVsEngine);
   });
+  connect(eval_bar_toggle, &QCheckBox::toggled, this,
+          [this](bool checked) { emit EvalBarToggled(checked); });
 }
 
 void SidePanel::OnResetClicked() {

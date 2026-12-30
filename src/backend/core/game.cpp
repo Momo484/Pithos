@@ -1,5 +1,6 @@
 #include "game.hpp"
 
+#include <cctype>
 #include <unordered_set>
 
 Game::Game() {}
@@ -51,8 +52,11 @@ bool Game::SubmitBackendMove(const std::string& uci) {
   // as the start square is unique, it also has to match the promotion tho if
   // the uci is a promotion asking move.
   auto it = std::find_if(legal.begin(), legal.end(), [&](const BackendMove& m) {
-    return m.from() == from && m.to() == to &&
-           (promo == 0 || m.promotion_piece() == promo);
+    const bool promo_matches =
+        (promo == 0) ||
+        (std::tolower(static_cast<unsigned char>(m.promotion_piece())) ==
+         std::tolower(static_cast<unsigned char>(promo)));
+    return m.from() == from && m.to() == to && promo_matches;
   });
 
   // if that move has not been found then we return false.

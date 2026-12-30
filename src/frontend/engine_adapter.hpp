@@ -9,3 +9,7 @@
 // which resets its internal repetition history (threefold repetition may be
 // missed across moves on the engine side).
 std::optional<std::string> RequestHerodotusBackendMoveUci(const std::string& fen);
+
+// Evaluates the given FEN and returns centipawns from White's perspective
+// (positive = White better, negative = Black better).
+int EvaluateHerodotusPositionCp(const std::string& fen);

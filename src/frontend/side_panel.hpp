@@ -20,6 +20,7 @@ signals:
   void EngineModeChanged(EngineMode mode);
   void UndoRequested();
   void ResetRequested();
+  void EvalBarToggled(bool enabled);
 
 private slots:
   void OnResetClicked();
