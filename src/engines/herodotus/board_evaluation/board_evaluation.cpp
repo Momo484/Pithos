@@ -125,4 +125,10 @@ int PieceSquareMgScore(Bitboard piece_board, Piece piece, Color color) {
   }
   return score;
 }
+
+// We start with a simple endgame determining heuristic, we can expand 
+// this to a blending type later.
+bool IsEndgame(int non_pawn_material_white, int non_pawn_material_black) {
+  return (non_pawn_material_white < 14) && (non_pawn_material_black < 14);
+}
 }  // namespace board_evaluation

@@ -16,4 +16,5 @@ int CountBlockedPawns(const HerodotusEngine& engine, Color color);
 int PieceSquareEval(const HerodotusEngine& engine, Color color);
 // helpers for pieceSquareEval, for the midgame.
 int PieceSquareMgScore(Bitboard piece_board, Piece piece, Color color);
+bool IsEndgame(int non_pawn_material_white, int non_pawn_material_black);
 }  // namespace board_evaluation
