@@ -37,6 +37,7 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   QPushButton* undo_btn = new QPushButton("Undo [U]");
   QPushButton* play_engine_white = new QPushButton("Play engine as White");
   QPushButton* play_engine_black = new QPushButton("Play engine as Black");
+  QPushButton* play_engine_vs_engine = new QPushButton("Watch engine vs engine");
   QPushButton* play_human = new QPushButton("Human vs. Human");
 
   // Layout
@@ -51,6 +52,7 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   layout->addWidget(play_human);
   layout->addWidget(play_engine_white);
   layout->addWidget(play_engine_black);
+  layout->addWidget(play_engine_vs_engine);
   layout->addStretch();  // pushes everything to the top.
 
   connect(reset_btn, &QPushButton::clicked, this, &SidePanel::OnResetClicked);
@@ -62,6 +64,9 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   });
   connect(play_engine_black, &QPushButton::clicked, this, [this]() {
     emit EngineModeChanged(EngineMode::kPlayAsBlack);
+  });
+  connect(play_engine_vs_engine, &QPushButton::clicked, this, [this]() {
+    emit EngineModeChanged(EngineMode::kEngineVsEngine);
   });
 }
 

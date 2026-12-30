@@ -51,6 +51,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 bool MainWindow::IsEngineTurn() const {
+  if (engine_mode_ == SidePanel::EngineMode::kEngineVsEngine) {
+    return true;
+  }
   if (engine_mode_ == SidePanel::EngineMode::kHumanVsHuman ||
       game_.result() != GameResult::kOngoing) {
     return false;

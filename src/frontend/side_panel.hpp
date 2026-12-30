@@ -7,7 +7,7 @@
 class SidePanel : public QWidget {
   Q_OBJECT
 public:
-  enum class EngineMode { kHumanVsHuman, kPlayAsWhite, kPlayAsBlack };
+  enum class EngineMode { kHumanVsHuman, kPlayAsWhite, kPlayAsBlack, kEngineVsEngine };
 
   explicit SidePanel(Game& game, QWidget* parent = nullptr);
 
