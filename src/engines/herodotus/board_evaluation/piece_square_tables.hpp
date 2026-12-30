@@ -25,6 +25,19 @@ inline constexpr std::array<int, 64> kPawnMg = {
     // clang-format on
 };
 
+inline constexpr std::array<int, 64> kPawnEg = {
+    // clang-format off
+     0,  0,  0,  0,  0,  0,  0,  0, // rank 1
+     0,  0,  0,  0,  0,  0,  0,  0, // rank 2
+     5,  5,  5,  5,  5,  5,  5,  5, // rank 3
+    15, 15, 15, 15, 15, 15, 15, 15, // rank 4
+    30, 30, 30, 30, 30, 30, 30, 30, // rank 5
+    50, 50, 50, 50, 50, 50, 50, 50, // rank 6
+    80, 80, 80, 80, 80, 80, 80, 80, // rank 7
+     0,  0,  0,  0,  0,  0,  0,  0, // rank 8
+    // clang-format on
+};
+
 inline constexpr std::array<int, 64> kKnightMg = {
     // clang-format off
     -50,-40,-30,-30,-30,-30,-40,-50, // rank 1
@@ -90,14 +103,27 @@ inline constexpr std::array<int, 64> kKingMg = {
     // clang-format on
 };
 
+inline constexpr std::array<int, 64> kKingEg = {
+    // clang-format off
+    -50,-30,-30,-30,-30,-30,-30,-50, // rank 1
+    -30,-30,  0,  0,  0,  0,-30,-30, // rank 2
+    -30,-10, 20, 30, 30, 20,-10,-30, // rank 3
+    -30,-10, 30, 40, 40, 30,-10,-30, // rank 4
+    -30,-10, 30, 40, 40, 30,-10,-30, // rank 5
+    -30,-10, 20, 30, 30, 20,-10,-30, // rank 6
+    -30,-20,-10,  0,  0,-10,-20,-30, // rank 7
+    -50,-40,-30,-20,-20,-30,-40,-50, // rank 8
+    // clang-format on
+};
+
 // Vertically mirror a square index (a1<->a8) for black's perspective.
 inline constexpr int MirrorSquareIndex(int sq_index) { return sq_index ^ 56; }
 
-// White-oriented middlegame table for the given piece type.
-inline constexpr const std::array<int, 64>& MgTable(Piece piece) {
+// White-oriented  table for the given piece type.
+inline constexpr const std::array<int, 64>& PSTable(Piece piece, bool is_endgame) {
   switch (piece) {
     case Piece::kPawn:
-      return kPawnMg;
+      return is_endgame ? kPawnEg : kPawnMg;
     case Piece::kKnight:
       return kKnightMg;
     case Piece::kBishop:
@@ -108,14 +134,14 @@ inline constexpr const std::array<int, 64>& MgTable(Piece piece) {
       return kQueenMg;
     case Piece::kKing:
     default:
-      return kKingMg;
+      return is_endgame ? kKingEg : kKingMg;
   }
 }
 
 // Middlegame piece-square value as a color-perspective contribution:
-inline constexpr int MgValue(Piece piece, Color color, int sq_index) {
-  const int value = MgTable(
-      piece)[(color == Color::kWhite) ? sq_index : MirrorSquareIndex(sq_index)];
+inline constexpr int PSValue(Piece piece, Color color, int sq_index, bool is_endgame) {
+  const int value = PSTable(
+      piece, is_endgame)[(color == Color::kWhite) ? sq_index : MirrorSquareIndex(sq_index)];
   return value;
 }
 

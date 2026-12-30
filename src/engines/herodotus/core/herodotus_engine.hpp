@@ -35,7 +35,7 @@ int EvaluateCurrentPosition(const HerodotusEngine& engine);
 int CountDoubledPawns(const HerodotusEngine& engine, Color color);
 int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
 int CountBlockedPawns(const HerodotusEngine& engine, Color color);
-int PieceSquareEval(const HerodotusEngine& engine, Color color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color, bool is_endgame);
 }  // namespace board_evaluation
 
 namespace search_engine {
@@ -85,7 +85,7 @@ private:
   friend int board_evaluation::CountBlockedPawns(const HerodotusEngine& engine,
                                                  Color color);
   friend int board_evaluation::PieceSquareEval(const HerodotusEngine& engine,
-                                               Color color);
+                                               Color color, bool is_endgame);
 
   // === SEARCH ENGINE FRIENDS ===
   friend std::optional<Move> search_engine::Search(HerodotusEngine &engine);
