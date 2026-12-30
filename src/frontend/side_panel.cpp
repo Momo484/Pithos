@@ -37,7 +37,7 @@ SidePanel::SidePanel(Game& game, QWidget* parent)
   QPushButton* undo_btn = new QPushButton("Undo [U]");
   QPushButton* play_engine_white = new QPushButton("Play engine as White");
   QPushButton* play_engine_black = new QPushButton("Play engine as Black");
-  QPushButton* play_engine_vs_engine = new QPushButton("Watch engine vs engine");
+  QPushButton* play_engine_vs_engine = new QPushButton("Engine vs engine");
   QPushButton* play_human = new QPushButton("Human vs. Human");
 
   // Layout
