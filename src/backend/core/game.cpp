@@ -1,6 +1,7 @@
 #include "game.hpp"
 
 #include <cctype>
+#include <iostream>
 #include <unordered_set>
 
 Game::Game() {}
@@ -67,6 +68,7 @@ bool Game::SubmitBackendMove(const std::string& uci) {
   board_.MakeBackendMove(*it);
   white_turn_ = !white_turn_;
   UpdateResult();
+  std::cout << uci << std::endl;
   return true;
 }
 

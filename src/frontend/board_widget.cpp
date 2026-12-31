@@ -3,6 +3,7 @@
 #include <QDebug>       // gives us qDebug() for printing, like cout
 #include <QMouseEvent>  // gives us access to mouse click positions
 #include <QPainter>     // We use this to draw things
+#include <cctype>
 #include <string>
 #include <unordered_set>
 
@@ -250,7 +251,10 @@ void BoardWidget::HandleBackendMove(BackendSquare from, BackendSquare to) {
   uci += static_cast<char>('1' + (7 - to.y));
 
   qDebug() << "UCI:" << QString::fromStdString(uci);
-  game_.SubmitBackendMove(uci);
+  const bool applied = game_.SubmitBackendMove(uci);
+  if (applied) {
+    emit HumanMoveApplied(uci);
+  }
   GameResult result = game_.result();
   if (result == GameResult::kDraw) {
     qDebug() << "Drawn Game!" << Qt::endl;
@@ -259,7 +263,7 @@ void BoardWidget::HandleBackendMove(BackendSquare from, BackendSquare to) {
   } else if (result == GameResult::kBlackWins) {
     qDebug() << "Black Wins!" << Qt::endl;
   }
-  Refresh();
+  CancelSelection();
   emit GameStateChanged();
 }
 

@@ -5,12 +5,9 @@
 #include <QHBoxLayout>
 #include <QWidget>
 
-#include "engine_adapter.hpp"
-
-// NOTE: Sync engine state from the UI via FEN (game_.board_fen() ->
-// HerodotusEngine::LoadFen()). This keeps positions consistent but resets
-// Herodotus repetition history, so threefold-repetition detection on the
-// engine side will miss repetitions across moves.
+// The UI keeps Game (Board) as its display/interaction state, but also mirrors
+// accepted moves into a persistent HerodotusSession. The session keeps one
+// HerodotusEngine alive across moves so TT/hash/repetition history persist.
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   setWindowTitle("Pithos");
@@ -34,6 +31,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   // connecting signals and slots stuff
   connect(panel_, &SidePanel::GameStateChanged, board_, &BoardWidget::Refresh);
   connect(panel_, &SidePanel::GameStateChanged, this, [this]() { RefreshUi(); });
+  connect(board_, &BoardWidget::HumanMoveApplied, this,
+          &MainWindow::OnHumanMoveApplied);
   connect(board_, &BoardWidget::GameStateChanged, this, [this]() { RefreshUi(); });
   connect(board_, &BoardWidget::GameStateChanged, this,
           &MainWindow::MaybePlayEngineBackendMove);
@@ -59,12 +58,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 bool MainWindow::IsEngineTurn() const {
+  if (game_.result() != GameResult::kOngoing ||
+      engine_mode_ == SidePanel::EngineMode::kHumanVsHuman) {
+    return false;
+  }
   if (engine_mode_ == SidePanel::EngineMode::kEngineVsEngine) {
     return true;
-  }
-  if (engine_mode_ == SidePanel::EngineMode::kHumanVsHuman ||
-      game_.result() != GameResult::kOngoing) {
-    return false;
   }
   const bool engine_is_white =
       (engine_mode_ == SidePanel::EngineMode::kPlayAsBlack);
@@ -84,6 +83,7 @@ void MainWindow::SetEngineMode(SidePanel::EngineMode mode) {
   ++eval_request_id_;    // invalidate any in-flight eval
   engine_mode_ = mode;
   game_.Reset();
+  engine_session_.Reset();
   engine_thinking_ = false;
   RefreshUi();
   MaybePlayEngineBackendMove();
@@ -93,6 +93,7 @@ void MainWindow::HandleResetRequested() {
   ++engine_request_id_;  // invalidate any in-flight engine result
   ++eval_request_id_;
   game_.Reset();
+  engine_session_.Reset();
   engine_thinking_ = false;
   RefreshUi();
   MaybePlayEngineBackendMove();
@@ -107,14 +108,18 @@ void MainWindow::HandleUndoRequested() {
   ++eval_request_id_;
   if (engine_mode_ == SidePanel::EngineMode::kHumanVsHuman) {
     game_.UndoBackendMove();
+    engine_session_.Undo();
   } else if (IsEngineTurn()) {
     // Engine's turn (e.g. engine opened as white): undo its ply, then replay.
     game_.UndoBackendMove();
+    engine_session_.Undo();
   } else {
     // Human's turn in engine mode: undo human ply + engine reply when present.
     game_.UndoBackendMove();
+    engine_session_.Undo();
     if (game_.can_undo() && IsEngineTurn()) {
       game_.UndoBackendMove();
+      engine_session_.Undo();
     }
   }
 
@@ -131,12 +136,20 @@ void MainWindow::MaybePlayEngineBackendMove() {
 
   engine_thinking_ = true;
   active_engine_request_id_ = ++engine_request_id_;
-  const std::string fen = game_.board_fen();
   RefreshUi();
 
-  // Run search off the UI thread. Only the UCI string crosses back to UI.
-  engine_watcher_.setFuture(
-      QtConcurrent::run([fen]() { return RequestHerodotusBackendMoveUci(fen); }));
+  // Run search off the UI thread on the persistent engine session. Only the
+  // UCI string crosses back to the UI.
+  engine_watcher_.setFuture(QtConcurrent::run(
+      [this]() { return engine_session_.RequestMoveUci(); }));
+}
+
+void MainWindow::OnHumanMoveApplied(const std::string& uci) {
+  if (!engine_session_.ApplyUci(uci)) {
+    qWarning() << "Human move rejected by Herodotus session:"
+               << QString::fromStdString(uci);
+    engine_session_.SyncFromFen(game_.board_fen());
+  }
 }
 
 void MainWindow::OnEngineMoveReady() {
@@ -163,9 +176,16 @@ void MainWindow::OnEngineMoveReady() {
     if (!applied) {
       qWarning() << "Engine move rejected by backend:"
                  << QString::fromStdString(*reply)
+                 << "result =" << static_cast<int>(game_.result())
+                 << "white_turn =" << game_.is_white_turn()
                  << "fen =" << QString::fromStdString(game_.board_fen());
       RefreshUi();
       return;  // Stop retry loop; backend/engine legality mismatch.
+    }
+    if (!engine_session_.ApplyUci(*reply)) {
+      qWarning() << "Backend move rejected by Herodotus session:"
+                 << QString::fromStdString(*reply);
+      engine_session_.SyncFromFen(game_.board_fen());
     }
   }
 
@@ -191,8 +211,8 @@ void MainWindow::RequestEvaluation() {
     // Simpler: just schedule a new request with a new id; ignore stale result.
   }
   active_eval_request_id_ = ++eval_request_id_;
-  const std::string fen = game_.board_fen();
-  eval_watcher_.setFuture(QtConcurrent::run([fen]() { return EvaluateHerodotusPositionCp(fen); }));
+  eval_watcher_.setFuture(QtConcurrent::run(
+      [this]() { return engine_session_.EvaluateCpWhite(); }));
 }
 
 void MainWindow::OnEvalReady() {

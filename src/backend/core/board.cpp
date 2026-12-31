@@ -106,12 +106,18 @@ Board::Board() {
 }
 
 void Board::SetupStartingPosition() {
-  // Clear the board
+  // Clear the board and all per-game history/counters so Reset is clean.
   for (int i = 0; i < 8; ++i) {
     for (int j = 0; j < 8; ++j) {
       squares_[i][j] = ' ';
     }
   }
+  while (!history_.empty()) {
+    history_.pop();
+  }
+  board_state_hash_count_.clear();
+  half_move_clock_ = 0;
+  full_move_clock_ = 1;
   zobrist_hash_ = 0;
 
   // --- BLACK PIECES (Top of the board) ---
@@ -168,6 +174,7 @@ void Board::SetupStartingPosition() {
       castling_.white_king_side, castling_.white_queen_side,
       castling_.black_king_side, castling_.black_queen_side);
   zobrist_hash_ ^= BackendZobristHash::to_move_hash(true);  // White to move
+  ++board_state_hash_count_[zobrist_hash_];
 }
 
 // -- Check Detection
@@ -291,12 +298,8 @@ bool Board::is_king_checked(bool is_white) {
 }
 
 bool Board::CheckThreeFoldRepitition() {
-  for (const auto& [key, count] : board_state_hash_count_) {
-    if (count >= 3) {
-      return true;
-    }
-  }
-  return false;
+  auto it = board_state_hash_count_.find(zobrist_hash_);
+  return it != board_state_hash_count_.end() && it->second >= 3;
 }
 
 // -- Legal move generation
@@ -375,7 +378,8 @@ void Board::MakeBackendMove(BackendMove move) {
   if (ep_target_.x != -1) {
     zobrist_hash_ ^= BackendZobristHash::en_passant_hash(ep_target_);
   }
-  zobrist_hash_ ^= BackendZobristHash::to_move_hash(!move.is_white());  // Toggle turn
+  // Toggle the white-to-move component (to_move_hash(false) is zero).
+  zobrist_hash_ ^= BackendZobristHash::to_move_hash(true);
 
   ep_target_ = {-1, -1};
 
@@ -445,6 +449,7 @@ void Board::MakeBackendMove(BackendMove move) {
       char rook = squares_[r][7];
       squares_[r][5] = rook;
       squares_[r][7] = ' ';
+      zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {7, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(moving_piece, {6, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {5, r});
       break;
@@ -459,6 +464,7 @@ void Board::MakeBackendMove(BackendMove move) {
       char rook = squares_[r][0];
       squares_[r][3] = rook;
       squares_[r][0] = ' ';
+      zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {0, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(moving_piece, {2, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {3, r});
       break;
@@ -501,7 +507,18 @@ void Board::UndoBackendMove() {
   BackendSquare from = move.from();
   BackendSquare to = move.to();
 
-  // retoring previous state.
+  // Remove the current position's hash components before restoring state.
+  char piece = squares_[to.y][to.x];
+  zobrist_hash_ ^= BackendZobristHash::piece_hash(piece, to);
+  zobrist_hash_ ^= BackendZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
+  if (ep_target_.x != -1) {
+    zobrist_hash_ ^= BackendZobristHash::en_passant_hash(ep_target_);
+  }
+  zobrist_hash_ ^= BackendZobristHash::to_move_hash(true);
+
+  // restoring previous state.
   ep_target_ = memento.prev_ep_target;
   castling_ = memento.prev_castling;
   half_move_clock_ = memento.half_move_clock;
@@ -512,7 +529,6 @@ void Board::UndoBackendMove() {
   }
 
   // update the king position
-  char piece = squares_[to.y][to.x];
   if (std::tolower(static_cast<unsigned char>(piece)) == 'k') {
     if (move.is_white()) {
       white_king_pos_ = from;
@@ -520,17 +536,6 @@ void Board::UndoBackendMove() {
       black_king_pos_ = from;
     }
   }
-
-  // Remove current state from zobrist before restoration
-  zobrist_hash_ ^= BackendZobristHash::piece_hash(piece, to);
-  zobrist_hash_ ^= BackendZobristHash::castling_hash(
-      castling_.white_king_side, castling_.white_queen_side,
-      castling_.black_king_side, castling_.black_queen_side);
-  if (ep_target_.x != -1) {
-    zobrist_hash_ ^= BackendZobristHash::en_passant_hash(ep_target_);
-  }
-  zobrist_hash_ ^=
-      BackendZobristHash::to_move_hash(move.is_white());  // Toggle turn back
 
   switch (move.type()) {
     case BackendMoveType::kNormal:
@@ -572,6 +577,7 @@ void Board::UndoBackendMove() {
       squares_[r][7] = rook;
       squares_[r][5] = ' ';
       zobrist_hash_ ^= BackendZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {5, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {7, r});
       break;
     }
@@ -584,6 +590,7 @@ void Board::UndoBackendMove() {
       squares_[r][0] = rook;
       squares_[r][3] = ' ';
       zobrist_hash_ ^= BackendZobristHash::piece_hash(piece, from);
+      zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {3, r});
       zobrist_hash_ ^= BackendZobristHash::piece_hash(rook, {0, r});
       break;
     }
@@ -603,14 +610,12 @@ void Board::UndoBackendMove() {
     }
   }
 
-  // Restore castling rights in zobrist
-  zobrist_hash_ ^=
-      BackendZobristHash::castling_hash(memento.prev_castling.white_king_side,
-                                 memento.prev_castling.white_queen_side,
-                                 memento.prev_castling.black_king_side,
-                                 memento.prev_castling.black_queen_side);
-  if (memento.prev_ep_target.x != -1) {
-    zobrist_hash_ ^= BackendZobristHash::en_passant_hash(memento.prev_ep_target);
+  // Restore castling rights and en passant target in zobrist.
+  zobrist_hash_ ^= BackendZobristHash::castling_hash(
+      castling_.white_king_side, castling_.white_queen_side,
+      castling_.black_king_side, castling_.black_queen_side);
+  if (ep_target_.x != -1) {
+    zobrist_hash_ ^= BackendZobristHash::en_passant_hash(ep_target_);
   }
 }
 

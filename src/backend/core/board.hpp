@@ -114,10 +114,10 @@ public:
    */
   std::vector<BackendMove> GenerateAllLegalBackendMoves(bool is_white_turn);
   /**
-   * @brief Scans the board state board for any repeated board states, if the
-   * count is every >= 3, return true
-   * @return True if a board state has been repeated three times
-   * @return False if a board state has not been repeated three times.
+   * @brief Checks whether the current board state has occurred at least three
+   * times.
+   * @return True if the current board state has been repeated three times
+   * @return False if the current board state has not been repeated three times.
    */
   bool CheckThreeFoldRepitition();
 
