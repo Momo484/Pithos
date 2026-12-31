@@ -249,6 +249,7 @@ void HerodotusEngine::InitialiseHash() {
   zobrist_hash_ ^= ZobristHash::to_move_hash(game_state_.active_color);
 
   board_state_hash_count_.clear();
+  transposition_table_.clear();
 }
 
 // Rebuilds the mailbox from the bitboards, setting empty squares to kNumPieces.
