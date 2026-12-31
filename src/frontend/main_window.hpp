@@ -5,6 +5,7 @@
 #include <string>
 
 #include "board_widget.hpp"
+#include "eval_bar.hpp"
 #include "game.hpp"
 #include "side_panel.hpp"
 
@@ -19,17 +20,24 @@ private slots:
   void HandleResetRequested();
   void HandleUndoRequested();
   void OnEngineMoveReady();
+  void OnEvalReady();
+  void SetEvalBarVisible(bool visible);
 
 private:
   bool IsEngineTurn() const;
   void RefreshUi();
+  void RequestEvaluation();
 
   Game game_;
   BoardWidget* board_;
   SidePanel* panel_;
+  EvalBar* eval_bar_;
   SidePanel::EngineMode engine_mode_ = SidePanel::EngineMode::kHumanVsHuman;
   bool engine_thinking_ = false;
   quint64 engine_request_id_ = 0;
   quint64 active_engine_request_id_ = 0;
+  quint64 eval_request_id_ = 0;
+  quint64 active_eval_request_id_ = 0;
   QFutureWatcher<std::optional<std::string>> engine_watcher_;
+  QFutureWatcher<int> eval_watcher_;
 };

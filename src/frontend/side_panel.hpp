@@ -7,7 +7,7 @@
 class SidePanel : public QWidget {
   Q_OBJECT
 public:
-  enum class EngineMode { kHumanVsHuman, kPlayAsWhite, kPlayAsBlack };
+  enum class EngineMode { kHumanVsHuman, kPlayAsWhite, kPlayAsBlack, kEngineVsEngine };
 
   explicit SidePanel(Game& game, QWidget* parent = nullptr);
 
@@ -20,6 +20,7 @@ signals:
   void EngineModeChanged(EngineMode mode);
   void UndoRequested();
   void ResetRequested();
+  void EvalBarToggled(bool enabled);
 
 private slots:
   void OnResetClicked();

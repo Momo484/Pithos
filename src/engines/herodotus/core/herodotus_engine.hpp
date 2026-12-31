@@ -35,7 +35,7 @@ int EvaluateCurrentPosition(const HerodotusEngine& engine);
 int CountDoubledPawns(const HerodotusEngine& engine, Color color);
 int CountIsolatedPawns(const HerodotusEngine& engine, Color color);
 int CountBlockedPawns(const HerodotusEngine& engine, Color color);
-int PieceSquareEval(const HerodotusEngine& engine, Color color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color, bool is_endgame);
 }  // namespace board_evaluation
 
 namespace search_engine {
@@ -85,7 +85,7 @@ private:
   friend int board_evaluation::CountBlockedPawns(const HerodotusEngine& engine,
                                                  Color color);
   friend int board_evaluation::PieceSquareEval(const HerodotusEngine& engine,
-                                               Color color);
+                                               Color color, bool is_endgame);
 
   // === SEARCH ENGINE FRIENDS ===
   friend std::optional<Move> search_engine::Search(HerodotusEngine &engine);
@@ -155,6 +155,9 @@ public:
 
   // Generates all legal moves for the side to move.
   std::vector<Move> GenerateAllLegalMoves();
+
+  // Evaluates the current position and returns centipawns from side-to-move perspective.
+  int EvaluateBoardPosition() const;
 
   // Rebuilds the engine from a six-field FEN string: placement, side to move,
   // castling, en passant and both move counters.

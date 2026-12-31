@@ -13,21 +13,44 @@ int EvaluateCurrentPosition(const HerodotusEngine& engine) {
   int evaluation = 0.0;
 
   // To start simple we are going to count piece values.
-  int king_diff = (std::popcount(engine.pieces_[Color::kWhite][Piece::kKing])) -
-                  (std::popcount(engine.pieces_[Color::kBlack][Piece::kKing]));
-  int queen_diff =
-      (std::popcount(engine.pieces_[Color::kWhite][Piece::kQueen])) -
-      (std::popcount(engine.pieces_[Color::kBlack][Piece::kQueen]));
-  int rook_diff = (std::popcount(engine.pieces_[Color::kWhite][Piece::kRook])) -
-                  (std::popcount(engine.pieces_[Color::kBlack][Piece::kRook]));
-  int bishop_diff =
-      (std::popcount(engine.pieces_[Color::kWhite][Piece::kBishop])) -
-      (std::popcount(engine.pieces_[Color::kBlack][Piece::kBishop]));
-  int knight_diff =
-      (std::popcount(engine.pieces_[Color::kWhite][Piece::kKnight])) -
-      (std::popcount(engine.pieces_[Color::kBlack][Piece::kKnight]));
-  int pawn_diff = (std::popcount(engine.pieces_[Color::kWhite][Piece::kPawn])) -
-                  (std::popcount(engine.pieces_[Color::kBlack][Piece::kPawn]));
+  //
+  int num_white_king =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kKing]);
+  int num_black_king =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kKing]);
+
+  int num_white_queen =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kQueen]);
+  int num_black_queen =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kQueen]);
+
+  int num_white_rook =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kRook]);
+  int num_black_rook =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kRook]);
+
+  int num_white_bishop =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kBishop]);
+  int num_black_bishop =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kBishop]);
+
+  int num_white_knight =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kKnight]);
+  int num_black_knight =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kKnight]);
+
+  int num_white_pawn =
+      std::popcount(engine.pieces_[Color::kWhite][Piece::kPawn]);
+  int num_black_pawn =
+      std::popcount(engine.pieces_[Color::kBlack][Piece::kPawn]);
+
+  int king_diff = num_white_king - num_black_king;
+  int queen_diff = num_white_queen - num_black_queen;
+  int rook_diff = num_white_rook - num_black_rook;
+  int bishop_diff = num_white_bishop - num_black_bishop;
+  int knight_diff = num_white_knight - num_black_knight;
+  int pawn_diff = num_white_pawn - num_black_pawn;
+
   // Material values in centipawns (wiki: P=100 N=320 B=330 R=500 Q=900
   // K=20000).
   evaluation += (20000 * king_diff) + (900 * queen_diff) + (500 * rook_diff) +
@@ -46,10 +69,16 @@ int EvaluateCurrentPosition(const HerodotusEngine& engine) {
   evaluation -=
       50 * (doubled_pawn_diff + isolated_pawn_diff + blocked_pawn_diff);
 
+  int non_pawn_material_white = (3 * (num_white_knight + num_white_bishop)) +
+                                (5 * (num_white_rook)) + (9 * (num_white_queen));
+  int non_pawn_material_black = (3 * (num_black_knight + num_black_bishop)) +
+                                (5 * (num_black_rook)) + (9 * (num_black_queen));
+  bool is_endgame = IsEndgame(non_pawn_material_white, non_pawn_material_black);
+
   // pieceSquareEval returns in color perspective, this keeps everything up to
   // the return as minimax (white centric).
-  evaluation += PieceSquareEval(engine, Color::kWhite) -
-                PieceSquareEval(engine, Color::kBlack);
+  evaluation += PieceSquareEval(engine, Color::kWhite, is_endgame) -
+                PieceSquareEval(engine, Color::kBlack, is_endgame);
 
   // Return in the perspective of the active colour.
   return (engine.game_state_.active_color == Color::kWhite) ? evaluation
@@ -100,29 +129,37 @@ int CountBlockedPawns(const HerodotusEngine& engine, Color color) {
   return std::popcount(pawns_advanced & engine.all_pieces());
 }
 
-int PieceSquareEval(const HerodotusEngine& engine, Color color) {
-  int score = PieceSquareMgScore(engine.pieces_[color][Piece::kPawn],
-                                 Piece::kPawn, color) +
-              PieceSquareMgScore(engine.pieces_[color][Piece::kKnight],
-                                 Piece::kKnight, color) +
-              PieceSquareMgScore(engine.pieces_[color][Piece::kBishop],
-                                 Piece::kBishop, color) +
-              PieceSquareMgScore(engine.pieces_[color][Piece::kRook],
-                                 Piece::kRook, color) +
-              PieceSquareMgScore(engine.pieces_[color][Piece::kQueen],
-                                 Piece::kQueen, color) +
-              PieceSquareMgScore(engine.pieces_[color][Piece::kKing],
-                                 Piece::kKing, color);
+int PieceSquareEval(const HerodotusEngine& engine, Color color,
+                    bool is_endgame) {
+  int score = PieceSquareScore(engine.pieces_[color][Piece::kPawn],
+                               Piece::kPawn, color, is_endgame) +
+              PieceSquareScore(engine.pieces_[color][Piece::kKnight],
+                               Piece::kKnight, color, is_endgame) +
+              PieceSquareScore(engine.pieces_[color][Piece::kBishop],
+                               Piece::kBishop, color, is_endgame) +
+              PieceSquareScore(engine.pieces_[color][Piece::kRook],
+                               Piece::kRook, color, is_endgame) +
+              PieceSquareScore(engine.pieces_[color][Piece::kQueen],
+                               Piece::kQueen, color, is_endgame) +
+              PieceSquareScore(engine.pieces_[color][Piece::kKing],
+                               Piece::kKing, color, is_endgame);
   return score;
 }
 
-int PieceSquareMgScore(Bitboard piece_board, Piece piece, Color color) {
+int PieceSquareScore(Bitboard piece_board, Piece piece, Color color,
+                     bool is_endgame) {
   int score = 0;
   while (piece_board != 0) {
     int sq_index = std::countr_zero(piece_board);
-    score += piece_square_tables::MgValue(piece, color, sq_index);
+    score += piece_square_tables::PSValue(piece, color, sq_index, is_endgame);
     piece_board &= piece_board - 1;
   }
   return score;
+}
+
+// We start with a simple endgame determining heuristic, we can expand
+// this to a blending type later.
+bool IsEndgame(int non_pawn_material_white, int non_pawn_material_black) {
+  return (non_pawn_material_white < 14) && (non_pawn_material_black < 14);
 }
 }  // namespace board_evaluation
