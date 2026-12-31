@@ -1,15 +1,31 @@
 #pragma once
 
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
-// Runs Herodotus on the given FEN and returns the chosen move as UCI
-// (e.g. "e2e4"), or nullopt if there is no legal move.
-// NOTE: The engine is constructed from FEN each time for position consistency,
-// which resets its internal repetition history (threefold repetition may be
-// missed across moves on the engine side).
-std::optional<std::string> RequestHerodotusBackendMoveUci(const std::string& fen);
+class HerodotusEngine;
 
-// Evaluates the given FEN and returns centipawns from White's perspective
-// (positive = White better, negative = Black better).
-int EvaluateHerodotusPositionCp(const std::string& fen);
+// Persistent Herodotus session used by the frontend. A single engine instance
+// is kept alive across moves so its Zobrist hash history and transposition
+// table are preserved. Normal play must not reload from FEN.
+class HerodotusSession {
+ public:
+  HerodotusSession();
+  ~HerodotusSession();
+
+  HerodotusSession(const HerodotusSession&) = delete;
+  HerodotusSession& operator=(const HerodotusSession&) = delete;
+
+  void Reset();
+  void ApplyUci(const std::string& uci);
+  void Undo();
+
+  std::optional<std::string> RequestMoveUci();
+  int EvaluateCpWhite();
+
+ private:
+  std::unique_ptr<HerodotusEngine> engine_;
+  std::mutex mutex_;
+};

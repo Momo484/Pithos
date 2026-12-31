@@ -30,6 +30,7 @@ public slots:
 
 signals:
   void GameStateChanged();
+  void HumanMoveApplied(const std::string& uci);
   void UndoRequested();
   void ResetRequested();
 

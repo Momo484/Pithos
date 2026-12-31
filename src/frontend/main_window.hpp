@@ -5,6 +5,7 @@
 #include <string>
 
 #include "board_widget.hpp"
+#include "engine_adapter.hpp"
 #include "eval_bar.hpp"
 #include "game.hpp"
 #include "side_panel.hpp"
@@ -22,6 +23,7 @@ private slots:
   void OnEngineMoveReady();
   void OnEvalReady();
   void SetEvalBarVisible(bool visible);
+  void OnHumanMoveApplied(const std::string& uci);
 
 private:
   bool IsEngineTurn() const;
@@ -29,6 +31,7 @@ private:
   void RequestEvaluation();
 
   Game game_;
+  HerodotusSession engine_session_;
   BoardWidget* board_;
   SidePanel* panel_;
   EvalBar* eval_bar_;
