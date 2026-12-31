@@ -809,6 +809,23 @@ std::string HerodotusEngine::RequestMove() {
   return "";
 }
 
+void HerodotusEngine::ReceiveMove(std::string uci) {
+  if (uci.size() < 4) {
+    return;  // or report error
+  }
+
+  Move parsed = Move::FromUci(uci, game_state_.active_color, mailbox_,
+                              white_pieces(), black_pieces());
+  for (const Move& legal : GenerateAllLegalMoves()) {
+    if (legal.from.SquareToIndex() == parsed.from.SquareToIndex() &&
+        legal.to.SquareToIndex() == parsed.to.SquareToIndex() &&
+        legal.promotion == parsed.promotion) {
+      MakeMove(legal);
+      return;
+    }
+  }
+}
+
 int HerodotusEngine::EvaluateBoardPosition() const {
   return board_evaluation::EvaluateCurrentPosition(*this);
 }

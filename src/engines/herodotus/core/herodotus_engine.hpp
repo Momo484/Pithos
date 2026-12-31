@@ -160,6 +160,10 @@ public:
   // as a UCI stirng
   std::string RequestMove();
 
+  // This is the public facing API to send a move to the engine. The engine will
+  // decode the UCI into a move and play it on it's end.
+  void ReceiveMove(std::string uci);
+
   // === END OF MOVES
 
   // Generates all legal moves for the side to move.
