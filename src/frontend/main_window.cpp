@@ -58,12 +58,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 bool MainWindow::IsEngineTurn() const {
+  if (game_.result() != GameResult::kOngoing ||
+      engine_mode_ == SidePanel::EngineMode::kHumanVsHuman) {
+    return false;
+  }
   if (engine_mode_ == SidePanel::EngineMode::kEngineVsEngine) {
     return true;
-  }
-  if (engine_mode_ == SidePanel::EngineMode::kHumanVsHuman ||
-      game_.result() != GameResult::kOngoing) {
-    return false;
   }
   const bool engine_is_white =
       (engine_mode_ == SidePanel::EngineMode::kPlayAsBlack);
@@ -145,7 +145,11 @@ void MainWindow::MaybePlayEngineBackendMove() {
 }
 
 void MainWindow::OnHumanMoveApplied(const std::string& uci) {
-  engine_session_.ApplyUci(uci);
+  if (!engine_session_.ApplyUci(uci)) {
+    qWarning() << "Human move rejected by Herodotus session:"
+               << QString::fromStdString(uci);
+    engine_session_.SyncFromFen(game_.board_fen());
+  }
 }
 
 void MainWindow::OnEngineMoveReady() {
@@ -172,11 +176,17 @@ void MainWindow::OnEngineMoveReady() {
     if (!applied) {
       qWarning() << "Engine move rejected by backend:"
                  << QString::fromStdString(*reply)
+                 << "result =" << static_cast<int>(game_.result())
+                 << "white_turn =" << game_.is_white_turn()
                  << "fen =" << QString::fromStdString(game_.board_fen());
       RefreshUi();
       return;  // Stop retry loop; backend/engine legality mismatch.
     }
-    engine_session_.ApplyUci(*reply);
+    if (!engine_session_.ApplyUci(*reply)) {
+      qWarning() << "Backend move rejected by Herodotus session:"
+                 << QString::fromStdString(*reply);
+      engine_session_.SyncFromFen(game_.board_fen());
+    }
   }
 
   RefreshUi();

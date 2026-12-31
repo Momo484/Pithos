@@ -1,5 +1,6 @@
 #include "engine_adapter.hpp"
 
+#include <cstddef>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -19,9 +20,16 @@ void HerodotusSession::Reset() {
   engine_->Initialise();
 }
 
-void HerodotusSession::ApplyUci(const std::string& uci) {
+bool HerodotusSession::ApplyUci(const std::string& uci) {
   std::lock_guard<std::mutex> lock(mutex_);
+  const std::size_t before = engine_->history_size();
   engine_->ReceiveMove(uci);
+  return engine_->history_size() == before + 1;
+}
+
+void HerodotusSession::SyncFromFen(const std::string& fen) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  engine_->LoadFen(fen);
 }
 
 void HerodotusSession::Undo() {
